@@ -24,6 +24,8 @@
       if (!vow && !sh && !sk && !tan && (c === 'و' && v === 'u' || c === 'ي' && v === 'i')) { out.push(snd(c, { l: true, o: last })); v = ''; return; }
       const b = HMZ.includes(c) ? 'ء' : c === 'ى' ? 'ي' : c, bare = !vow && !sh && !sk && !tan;
       out.push(b === 'ة' ? snd('ت', { a: 'ه', o: false }) : snd(b, { o: bare, a: b === 'ن' && bare ? 'م' : b === 'ص' && /[\u06DC\u06E3]/.test(m) ? 'س' : '' })); if (sh) out[out.length - 1].d = true;
+      // الحركة المكتوبة على الحرف. والإمالة والإشمام لا يُحكم فيهما
+      if (!/[\u06EA-\u06EC]/.test(x)) out[out.length - 1].v = vow || (/[\u064B\u08F0]/.test(m) ? 'a' : /[\u064C\u08F1]/.test(m) ? 'u' : /[\u064D\u08F2]/.test(m) ? 'i' : '');
       if (tan) out.push(snd('ن', { a: /[\u064B\u08F0]/.test(m) ? 'ام' : 'م', o: true }));
       v = tan ? 't' : vow;
     });
@@ -150,6 +152,23 @@
     out.bads = out.bads.map(k => k + from - P); out.bad = out.bads[0] ?? null; out.light = out.light.map(k => k + from - P);
     return out;
   }
+  /* فاحص الحركات: p رموز النموذج كما هي، وalt البديل واحتماله. يعيد bad كلمات قُرئت فيها حركة مكان حركة، وok كلمات سُمعت حركاتها صحيحة.
+     لا يُحكم إلا إذا سُمع الحرف قبلها والحرف بعدها صحيحين. وما لم تُسمع حركته، كآخر الكلمة عند الوقف، لا يُحكم فيه */
+  const VOW = { 'َ': 'a', 'ا': 'a', 'ُ': 'u', 'ۥ': 'u', 'ِ': 'i', 'ۦ': 'i' }, SURE = .1;
+  function vowels(p, alt, W, lo, hi) {
+    const h = [], at = [], out = { bad: [], ok: [] }; 
+    p.forEach((t, i) => { const c = heard([t])[0]; if (!c) return; if (i && heard([p[i - 1]])[0] === c) at[at.length - 1] = i; else { h.push(c); at.push(i); } }); // الغنة والمد والشدة أصوات مكررة، تُعدّ صوتاً واحداً
+    const F = flat(W, Math.max(0, lo), Math.min(W.length, hi)), f = h.length > 3 && fit(h, F, () => 0); if (!f || f.hits < 4) return out;
+    const js = Object.keys(f.op).map(Number).sort((a, b) => a - b), hit = j => eq(F.r[j], h[f.op[j]]), cons = j => !F.r[j].l && !VOW[p[at[f.op[j]]][0]], bad = new Set(), ok = new Set();
+    js.forEach((j, n) => {
+      const x = F.r[j], k = F.ix[j]; if (!x.v || !hit(j) || !cons(j)) return;
+      const j2 = js.slice(n + 1).find(cons); if (j2 == null || !hit(j2)) return;
+      const q = []; for (let i = at[f.op[j]] + 1; i < at[f.op[j2]]; i++) { const v = VOW[p[i][0]]; if (v) q.push([v, alt[i]?.[1] || 0]); else if (![h[f.op[j]], h[f.op[j2]]].includes(heard([p[i]])[0])) return; }
+      if (!q.length) return;
+      if (q.every(z => z[0] === x.v)) ok.add(k); else if (q.every(z => z[0] !== x.v && z[1] <= SURE)) bad.add(k);
+    });
+    out.bad = [...bad]; out.ok = [...ok].filter(k => !bad.has(k)); return out;
+  }
   /* أعاد القارئ كلمة مضت (قبل k0) وفيها خطأ: رقمها. ولا يُحكم إلا إذا كان الماضي أقرب إلى المسموع مما بعده */
   function again(h, W, k0, alt) {
     if (!k0 || h.length < 4) return null;
@@ -188,5 +207,5 @@
       out.push({ g, s: f.score + (f.k0 === 0 ? 1 : 0) + (f.j1 >= r.length - 1 ? .5 : 0), h: new Set(Object.keys(f.got).filter(k => f.got[k] > 0).map(Number)) }); });
     out.sort((a, b) => b.s - a.s || a.g - b.g); return out.filter(x => x.s >= out[0].s - 3);
   }
-  root.Phon = { latin, latinBook, findLatin, word, heard, track, slip, judge, again, locate, book, flat, fit };
+  root.Phon = { latin, latinBook, findLatin, word, heard, track, slip, judge, vowels, again, locate, book, flat, fit };
 })(typeof window !== 'undefined' ? window : globalThis);

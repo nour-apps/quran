@@ -35,7 +35,7 @@ const P = {
 const I = n => `<svg ${n === 'prev' || n === 'next' ? 'class="fl" ' : ''}viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 /* ---------- الحفظ على الجهاز ---------- */
-const DEF = { set: { name: '', size: 34, ui: 20, helped: false, font: 'clear', paper: 'ivory', theme: 'auto', flow: true, reciter: 'Husary_128kbps', goal: 5, start: 114, dir: 'up', lines: false, each: 3, range: 1, lang: 'ar', gap: 0, speed: 1, aid: 'none', ready: false, words: true, stop: true, ai: false }, mem: {}, miss: {}, log: {}, notes: {}, page: 1, mark: null };
+const DEF = { set: { name: '', size: 34, ui: 20, helped: false, font: 'clear', paper: 'ivory', theme: 'auto', flow: true, reciter: 'Husary_128kbps', goal: 5, start: 114, dir: 'up', lines: false, each: 3, range: 1, lang: 'ar', gap: 0, speed: 1, aid: 'none', ready: false, words: true, stop: true, vow: false, ai: false }, mem: {}, miss: {}, log: {}, notes: {}, page: 1, mark: null };
 let D;
 const merge = o => ({ ...DEF, ...o, set: { ...DEF.set, ...(o && o.set) } });
 try { D = merge(JSON.parse(localStorage.tasmee || '{}')); } catch { D = merge({}); }
@@ -308,7 +308,8 @@ VIEWS.recite = () => {
   <h2 style="margin-top:10px" id="stl">عند الخطأ</h2><div class="modes" role="group" aria-labelledby="stl">${[[1, 'الوقوف عند الخطأ'], [0, 'تعليم الخطأ']].map(([v, t]) => `<button data-do="setstop" data-v="${v}" aria-pressed="${!!v === D.set.stop}"><b>${t}</b></button>`).join('')}</div><p class="modep" id="modep" aria-live="polite">${modeText()}</p>
   <button class="p" style="width:100%;margin-top:12px" data-do="startrc">${I('mic')}بدء التسميع</button>
   <label class="chk"><input type="checkbox" data-ch="aid" ${D.set.aid === 'first' ? 'checked' : ''}>إظهار أول كلمة من كل آية للمساعدة</label>
-  <label class="chk"><input type="checkbox" data-ch="flow" ${D.set.flow ? 'checked' : ''}>الانتقال وحده إلى السورة التالية</label></div>
+  <label class="chk"><input type="checkbox" data-ch="flow" ${D.set.flow ? 'checked' : ''}>الانتقال وحده إلى السورة التالية</label>
+  ${Off.judge() ? `<label class="chk"><input type="checkbox" data-ch="vow" ${D.set.vow ? 'checked' : ''}>فحص الحركات (تجريبي)</label>` : ''}</div>
   ${clip ? `<div class="card"><h2>تسجيلك</h2><audio controls src="${clip}" style="width:100%;margin-top:10px"></audio></div>` : ''}
   ${!isSecureContext ? `<p class="soft">${NOSAFE}</p>` : Off.can() ? '' : `<p style="color:var(--bad)">هذا المتصفح لا يدعم التسميع بالصوت. جرّب ${BR}.</p>`}</div>`;
 };
@@ -389,7 +390,7 @@ function paint(live, soft, soon) {
   s.W.forEach((w, k) => {
     const e = $('w' + k); if (!e) return;
     const v = s.st[k] === 'skip' ? '' : s.st[k] ? (s.err.has(k) ? 'bad' : s.st[k]) : seen.has(k) ? sf.has(k) ? 'bad' : 'ok' : '', aid = D.set.aid === 'first' && w.i === 0;
-    const cls = 'w ' + (v ? v + ' tap' : aid ? '' : 'h') + (s.chk.has(k) ? ' chk' : !v && s.err.has(k) ? ' miss' : '') + (s.st[k] === 'skip' && !v ? ' tap' : '') + (k === soon && !v ? ' soon' : k === pos && !v && !aid ? ' cur' : '');
+    const cls = 'w ' + (v ? v + ' tap' : aid ? '' : 'h') + (s.chk.has(k) || s.vw?.has(k) && v && v !== 'bad' ? ' chk' : !v && s.err.has(k) ? ' miss' : '') + (s.st[k] === 'skip' && !v ? ' tap' : '') + (k === soon && !v ? ' soon' : k === pos && !v && !aid ? ' cur' : '');
     // الكلمة في مكانها من السطر من أول الجلسة، شفافة إلى أن تُقرأ، فلا تتحرك السطور
     if (e.className !== cls) { e.className = cls; v || aid || k === soon || s.peek ? e.removeAttribute('aria-hidden') : e.setAttribute('aria-hidden', 'true'); }
   });
@@ -431,6 +432,7 @@ function hold(k) {
   const s = SS, now = performance.now(), again = s.held === k;
   for (let i = k; i < s.W.length && (i === k || s.st[i]); i++) { s.st[i] = ''; if (i > k) { s.err.delete(i); s.chk.delete(i); } } // ما ظهر بعد الخطأ قبل أن يلحق به الفاحص
   if (Off.trace) Off.trace('[' + s.W[k].x + ']');
+  s.vb = s.va = null; s.vp = null; for (const i of s.vw || []) if (i >= k) s.vw.delete(i);
   s.sus = null; s.jq = 0; s.fin = null; s.jh = []; s.jr = []; s.jk = k; s.jno = (s.no || 0) + 2;
   s.pos = k; s.err.add(k); s.chk.delete(k); s.tries = 0; s.h = []; s.hp = 0; s.cand = null;
   if (!again) { s.held = k; s.heldN = 0; }
@@ -467,10 +469,10 @@ function jump(g, r) {
   if (sheet.open) sheet.close();
   render(); scrollTo(0, 0); micUI(); heard('أسمعك، تابع القراءة');
 }
-function passage(f, t) { Object.assign(SS, { old: null, eyes: null, seen: 0, re: 0, sus: null, fin: null, jh: [], jr: [], jk: 0, f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, cand: null, back: null, held: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
+function passage(f, t) { Object.assign(SS, { vb: null, va: null, vw: null, vp: null, old: null, eyes: null, seen: 0, re: 0, sus: null, fin: null, jh: [], jr: [], jk: 0, f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, cand: null, back: null, held: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
 // حال الموضع كما هو: ما ظهر من الصفحة وما عليه من علامات، ومعه الآيات التي حُسبت فلا تُحسب مرتين
-function snap() { const s = SS, old = new Set(s.old); s.W.forEach((w, k) => { if (k < s.pos && (k === s.W.length - 1 || s.W[k + 1].g !== w.g)) old.add(w.g); }); return { g: s.W[Math.min(s.pos, s.W.length - 1)].g, f: s.f, t: s.t, st: s.st, err: s.err, chk: s.chk, pos: s.pos, old, eyes: s.eyes }; }
-function restore(b) { const s = SS; passage(b.f, b.t); s.st = b.st.slice(); s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = s.jk = b.pos; s.old = new Set(b.old); s.eyes = b.eyes && new Set(b.eyes); }
+function snap() { const s = SS, old = new Set(s.old); s.W.forEach((w, k) => { if (k < s.pos && (k === s.W.length - 1 || s.W[k + 1].g !== w.g)) old.add(w.g); }); return { g: s.W[Math.min(s.pos, s.W.length - 1)].g, f: s.f, t: s.t, st: s.st, err: s.err, chk: s.chk, vw: s.vw, pos: s.pos, old, eyes: s.eyes }; }
+function restore(b) { const s = SS; passage(b.f, b.t); s.st = b.st.slice(); s.err = new Set(b.err); s.chk = new Set(b.chk); s.vw = new Set(b.vw || []); s.pos = s.jk = b.pos; s.old = new Set(b.old); s.eyes = b.eyes && new Set(b.eyes); }
 // الأماكن التي تركها القارئ بالترتيب، ويعود إليها زر الرجوع واحداً واحداً
 const leaveAt = b => { const l = SS.trail ||= []; l.push(b); if (l.length > 40) l.shift(); return b; };
 function goBack(b) {
@@ -538,6 +540,7 @@ function onJudge(p, quiet, no, alt = []) {
   p.forEach((c, i) => { const h = Phon.heard([c])[0]; if (h) { s.jh.push(h); s.ja.push([Phon.heard([alt[i]?.[0] || '<'])[0] || '', alt[i]?.[1] || 0]); } });
   if (s.jh.length > 90) { s.jh = s.jh.slice(-60); s.ja = s.ja.slice(-60); s.jk = Math.max(s.jk, Math.min(s.pos, s.W.length) - 6, 0); }
   // كلمة مضت ثم أعادها القارئ وغلط فيها: يُفحص كل ما قيل بين سكتتين على ما مضى أيضاً
+  if (D.set.vow) onVowels(p, alt, quiet);
   s.jr ||= []; if (!s.jr.length) s.j0 = s.jk;
   p.forEach((c, i) => { const h = Phon.heard([c])[0]; if (h) s.jr.push([h, [Phon.heard([alt[i]?.[0] || '<'])[0] || '', alt[i]?.[1] || 0]]); }); s.jr = s.jr.slice(-60);
   if (quiet && s.jr.length) {
@@ -554,6 +557,20 @@ function onJudge(p, quiet, no, alt = []) {
   if (r.to > s.jk && r.to <= s.pos) { s.jk = r.to; s.jh = s.jh.slice(r.used); s.ja = s.ja.slice(r.used); }
   if (r.light.length) paint();
   if (s.fin && s.jk >= s.W.length) past();
+}
+/* فحص الحركات (خيار): كلمة قُرئت فيها فتحة أو ضمة أو كسرة مكان غيرها تُعلّم بنقاط ذهبية للتأكد، بلا تنبيه ولا توقف */
+const VFREE = new Set([gid(30, 54)]); // ﴿ضَعۡفٖ﴾ في الروم: لحفص فيها الفتح والضم
+function onVowels(p, alt, quiet) {
+  const s = SS; s.vb ||= []; s.va ||= []; s.vw ||= new Set(); s.vp ||= new Set();
+  s.vb.push(...p); s.va.push(...p.map((_, i) => alt[i] || null)); if (s.vb.length > 110) { s.vb = s.vb.slice(-80); s.va = s.va.slice(-80); }
+  if (p.length || s.vp.size) {
+    const r = p.length ? Phon.vowels(s.vb, s.va, s.W, s.pos - 14, s.pos + 4) : { bad: [], ok: [] };
+    r.ok.forEach(k => { s.vp.delete(k); if (s.vw.delete(k)) paint(); }); // أعادها صحيحة
+    r.bad.forEach(k => { if (!VFREE.has(s.W[k].g)) s.vp.add(k); });
+    let n = 0; for (const k of [...s.vp]) if (k < s.pos) { s.vp.delete(k); if (s.st[k] === 'ok' && !s.err.has(k) && !s.vw.has(k)) { s.vw.add(k); n++; } }
+    if (n) { paint(); heard('تأكّد من الحركة في الكلمة المنقّطة، ثم تابع'); }
+  }
+  if (quiet) { s.vb = []; s.va = []; }
 }
 function onPhones(p, pause, no) {
   let s = SS; if (!s || s.done) return; if (no) s.no = no; if (performance.now() < s.deaf) return;
@@ -640,7 +657,7 @@ function stopSession() { if (!SS) return; micOff(); stopRecord(); SS = null; }
 // تقييم ما اكتمل من آيات المقطع الحالي
 function book() {
   const s = SS;
-  const by = {}; s.W.forEach((w, k) => (by[w.g] ||= []).push(s.st[k] && s.err.has(k) ? 'bad' : s.st[k] && s.chk.has(k) ? 'chk' : s.st[k]));
+  const by = {}; s.W.forEach((w, k) => (by[w.g] ||= []).push(s.st[k] && s.err.has(k) ? 'bad' : s.st[k] && (s.chk.has(k) || s.vw?.has(k)) ? 'chk' : s.st[k]));
   const full = Object.entries(by).filter(([g, v]) => v.every(Boolean) && !s.old?.has(+g));
   const x0 = v => v !== 'chk'; // ما لم يُسمع بوضوح لا يزيد خطأ ولا يزيل خطأ سابقاً
   const wrong = v => v === 'bad' || v === 'hint' || (v === 'shown' && s.voice);
@@ -1081,7 +1098,7 @@ const DO = {
   spage: d => sessPage(+d.v), peek: () => { SS.peek = !SS.peek; peekUI(); },
   hintw: () => { if (SS.pos < SS.W.length) reveal(1, 'hint'); },
   showa: () => { const s = SS, g = s.W[s.pos]?.g; if (g != null) reveal(s.W.filter((w, k) => k >= s.pos && w.g === g).length, 'shown'); },
-  word: d => { const s = SS, k = +d.k; if (!s.st[k]) return; if (s.chk.has(k)) { s.chk.delete(k); s.st[k] = 'ok'; } else if (s.err.has(k) || s.st[k] === 'hint') { s.err.delete(k); s.st[k] = 'ok'; } else s.err.add(k); paint(); },
+  word: d => { const s = SS, k = +d.k; if (!s.st[k]) return; if (s.chk.has(k) || s.vw?.has(k)) { s.chk.delete(k); s.vw?.delete(k); s.st[k] = 'ok'; } else if (s.err.has(k) || s.st[k] === 'hint') { s.err.delete(k); s.st[k] = 'ok'; } else s.err.add(k); paint(); },
   qstart: d => { QZ = { type: d.v, pool: d.v === 'surah' ? surahPool() : pool(), n: 0, ok: 0 }; nextQ(); }, qnext: nextQ, qquit: () => { const tw = QZ && (QZ.type === 'twin' || QZ.type === 'book'); QZ = null; go(tw ? 'twins' : 'quiz'); },
   qans: d => { const c = QZ.c; if (c.sel != null) return; c.sel = +d.i; c.right = !!c.o[c.sel].ok; if (c.right) QZ.ok++; render(); },
   qshow: () => { QZ.c.shown = true; render(); }, qself: d => { const c = QZ.c; if (c.sel != null) return; c.sel = 0; c.right = d.v === '1'; if (c.right) QZ.ok++; render(); },
@@ -1111,6 +1128,7 @@ document.addEventListener('change', e => {
   else if (c === 'qsrc') qsrc = v;
   else if (c === 'flow') { D.set.flow = t.checked; save(); }
   else if (c === 'words') { D.set.words = t.checked; save(); if (!t.checked) wordClear(); }
+  else if (c === 'vow') { D.set.vow = t.checked; save(); }
   else if (c === 'aid') { D.set.aid = t.checked ? 'first' : 'none'; save(); }
   else if (c === 'twin') { TW.in = v; TW.i = 0; render(); }
   else if (c[0] === 'r') {

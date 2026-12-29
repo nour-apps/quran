@@ -118,6 +118,8 @@ const TEXTS = [
 ["المقطع المقترح اليوم","Suggested for today","Bugün için önerilen"],
 ["أو اختيار مقطع آخر","Or choose another passage","Ya da başka bir bölüm seç"],
 ["إظهار أول كلمة من كل آية للمساعدة","Show the first word of each verse as a hint","Yardım için her ayetin ilk kelimesini göster"],
+["فحص الحركات (تجريبي)","Check short vowels (experimental)","Harekeleri denetle (deneme)"],
+["تأكّد من الحركة في الكلمة المنقّطة، ثم تابع","Check the vowel in the dotted word, then continue","Noktalı kelimenin harekesini kontrol edin, sonra devam edin"],
 ["الانتقال وحده إلى السورة التالية","Move on to the next surah automatically","Sonraki sureye kendiliğinden geç"],
 ["جارٍ التنزيل. تبقى هذه الصفحة مفتوحة حتى يكتمل.","Downloading. Keep this page open until it finishes.","İndiriliyor. Bitene kadar bu sayfayı açık tut."],
 ["حذف الملفات من الجهاز","Delete the files from this device","Dosyaları cihazdan sil"],

@@ -46,6 +46,11 @@ const TEXTS = [
 ["ورد اليوم:","Today's portion:","Bugünkü bölüm:"],
 ["اكتمل حفظ القرآن كاملاً، هنيئاً.","You have memorized the whole Quran. Congratulations.","Kur'an'ın tamamını ezberledin, tebrikler."],
 ["كيف أستخدم التطبيق؟","How do I use the app?","Uygulama nasıl kullanılır?"],
+["ادعم التطبيق","Support the app","Uygulamayı destekle"],
+["التطبيق مجاني كله وبلا إعلانات. والدعم اختياري، ولا يفتح ميزة ولا يغلقها.","The whole app is free and has no ads. Support is optional and does not unlock or lock any feature.","Uygulamanın tamamı ücretsiz ve reklamsızdır. Destek isteğe bağlıdır; hiçbir özelliği açmaz veya kapatmaz."],
+["انشره لمن يحفظ القرآن، ولا تنسَ من عمل عليه من دعائك.","Share it with those memorizing the Quran, and remember its makers in your prayers.","Kur'an ezberleyenlerle paylaşın ve emeği geçenleri dualarınızda unutmayın."],
+["مشاركة التطبيق","Share the app","Uygulamayı paylaş"],
+["نُسخ رابط التطبيق","App link copied","Uygulama bağlantısı kopyalandı"],
 ["مصادر التطبيق","App sources","Uygulamanın kaynakları"],
 ["مواضع تحتاج تثبيتاً","Places that need strengthening","Pekiştirilmesi gereken yerler"],
 ["تعذّر حفظ التقدّم على هذا الجهاز","Could not save your progress on this device","İlerleme bu cihaza kaydedilemedi"],
@@ -427,7 +432,17 @@ const TEXTS = [
 ["تسجيلات القرّاء من موقع EveryAyah.","Reciters' recordings from EveryAyah.","Kârilerin EveryAyah sitesindeki kayıtları."],
 ["ما ليس منقولاً عن مصدر شرعي","What does not come from a religious source","Dinî bir kaynaktan alınmayanlar"],
 ["مواعيد المراجعة (بعد يوم ثم ٣ و٧ و١٤ و٣٠ و٦٠ و٩٠ يوماً)، وأسئلة الاختبار، وتلوين الكلمات المختلفة، ونسبة الإتقان: كلها تنظيم آلي من التطبيق، تُركَّب على النص المنقول ولا تغيّره. وترتيب المعلّم أو المعلّمة أولى منها.","Review dates (after 1 day, then 3, 7, 14, 30, 60 and 90 days), quiz questions, highlighting of differing words, and the accuracy score are automatic features of the app. They sit on top of the quoted text and do not change it. A teacher's plan takes priority over them.","Tekrar tarihleri (1 gün, sonra 3, 7, 14, 30, 60 ve 90 gün), sınama soruları, farklı kelimelerin renklendirilmesi ve doğruluk oranı uygulamanın otomatik düzenlemesidir. Aktarılan metnin üzerine eklenir, onu değiştirmez. Öğretmenin planı bunlardan önce gelir."],
-["اللغة","Language","Dil"]
+["اللغة","Language","Dil"],
+["دليل علامات المصحف","Mushaf signs","Mushaf işaretleri"],
+["علامات المصحف","Mushaf signs","Mushaf işaretleri"],
+["معاني العلامات","Mushaf signs","Mushaf işaretleri"],
+["معنى العلامات التي تظهر فوق الكلمات وبينها","Each sign with its explanation and examples","Her işaret, açıklaması ve örnekleri ile"],
+["قراءة الشرح عند المصدر","Read the explanation","Açıklamayı kaynağında oku"],
+["الشرح بالعربية","Explanation in Arabic","Arapça açıklama"],
+["الشرح العربي من ملحق مصحف المدينة النبوية","Explanations written for this app from the meaning of the Madinah Mushaf appendix","Kaynağı yazılmayan kısa açıklamalar, Medine Mushafı’nın ekindeki anlama göre bu uygulama için yazılmıştır"],
+["كل المواضع في القرآن (#)","All places in the Quran ({1})","Kur’an’daki bütün yerler ({1})"],
+["مصدرنا:","Our source:","Kaynağımız:"],
+["فتح المصدر","Open the source","Kaynağı aç"]
 ];
 const SNAMES = {"en":["Al-Fatihah","Al-Baqarah","Ali 'Imran","An-Nisa","Al-Ma'idah","Al-An'am","Al-A'raf","Al-Anfal","At-Tawbah","Yunus","Hud","Yusuf","Ar-Ra'd","Ibrahim","Al-Hijr","An-Nahl","Al-Isra","Al-Kahf","Maryam","Taha","Al-Anbya","Al-Hajj","Al-Mu'minun","An-Nur","Al-Furqan","Ash-Shu'ara","An-Naml","Al-Qasas","Al-'Ankabut","Ar-Rum","Luqman","As-Sajdah","Al-Ahzab","Saba","Fatir","Ya-Sin","As-Saffat","Sad","Az-Zumar","Ghafir","Fussilat","Ash-Shura","Az-Zukhruf","Ad-Dukhan","Al-Jathiyah","Al-Ahqaf","Muhammad","Al-Fath","Al-Hujurat","Qaf","Adh-Dhariyat","At-Tur","An-Najm","Al-Qamar","Ar-Rahman","Al-Waqi'ah","Al-Hadid","Al-Mujadila","Al-Hashr","Al-Mumtahanah","As-Saf","Al-Jumu'ah","Al-Munafiqun","At-Taghabun","At-Talaq","At-Tahrim","Al-Mulk","Al-Qalam","Al-Haqqah","Al-Ma'arij","Nuh","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyamah","Al-Insan","Al-Mursalat","An-Naba","An-Nazi'at","'Abasa","At-Takwir","Al-Infitar","Al-Mutaffifin","Al-Inshiqaq","Al-Buruj","At-Tariq","Al-A'la","Al-Ghashiyah","Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Ad-Duha","Ash-Sharh","At-Tin","Al-'Alaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-'Adiyat","Al-Qari'ah","At-Takathur","Al-'Asr","Al-Humazah","Al-Fil","Quraysh","Al-Ma'un","Al-Kawthar","Al-Kafirun","An-Nasr","Al-Masad","Al-Ikhlas","Al-Falaq","An-Nas"],"tr":["Fâtiha","Bakara","Âl-i İmrân","Nisâ","Mâide","En'âm","A'râf","Enfâl","Tevbe","Yûnus","Hûd","Yûsuf","Ra'd","İbrâhîm","Hicr","Nahl","İsrâ","Kehf","Meryem","Tâhâ","Enbiyâ","Hac","Mü'minûn","Nûr","Furkân","Şuarâ","Neml","Kasas","Ankebût","Rûm","Lokmân","Secde","Ahzâb","Sebe'","Fâtır","Yâsîn","Sâffât","Sâd","Zümer","Mü'min","Fussilet","Şûrâ","Zuhruf","Duhân","Câsiye","Ahkâf","Muhammed","Fetih","Hucurât","Kâf","Zâriyât","Tûr","Necm","Kamer","Rahmân","Vâkıa","Hadîd","Mücâdele","Haşr","Mümtehine","Saf","Cuma","Münâfikûn","Teğâbün","Talâk","Tahrîm","Mülk","Kalem","Hâkka","Meâric","Nûh","Cin","Müzzemmil","Müddessir","Kıyâmet","İnsân","Mürselât","Nebe'","Nâziât","Abese","Tekvîr","İnfitâr","Mutaffifîn","İnşikâk","Bürûc","Târık","A'lâ","Gâşiye","Fecr","Beled","Şems","Leyl","Duhâ","İnşirâh","Tîn","Alak","Kadir","Beyyine","Zilzâl","Âdiyât","Kâria","Tekâsür","Asr","Hümeze","Fîl","Kureyş","Mâûn","Kevser","Kâfirûn","Nasr","Tebbet","İhlâs","Felak","Nâs"]};
 // ترجمة الواجهة. نص القرآن والأحاديث والأذكار والتفسير وأسباب النزول لا تُترجم ولا تُمَسّ

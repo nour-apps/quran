@@ -30,7 +30,7 @@ const P = {
   heart: 'M12 20s-8-5-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15 12 20 12 20z',
   beads: 'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5 13a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm14 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.8.800 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
-  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', book: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zm0 0v14', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3', quiz: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', chart: 'M5 20V11m7 9V4m7 16v-6', gear: 'M4 7h9m5 0h2M4 17h2m5 0h9M15.500 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8.500 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', play: 'M7 4l13 8-13 8z', pause: 'M8 5v14M16 5v14', stop: 'M6 6h12v12H6z', x: 'M6 6l12 12M18 6L6 18', prev: 'M9 5l7 7-7 7', next: 'M15 5l-7 7 7 7', loop: 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3m13-2v2a3 3 0 0 1-3 3H4', twin: 'M8 8h12v12H8zM4 16V4h12', mark: 'M6 4h12v17l-6-4-6 4z', rec: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', book: 'M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zm0 0v14', mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3', quiz: 'M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', chart: 'M5 20V11m7 9V4m7 16v-6', gear: 'M4 7h9m5 0h2M4 17h2m5 0h9M15.500 4.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM8.500 14.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', play: 'M7 4l13 8-13 8z', pause: 'M8 5v14M16 5v14', stop: 'M6 6h12v12H6z', x: 'M6 6l12 12M18 6L6 18', heart: 'M12 20C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3.500-2 6.500-9 11.500z', prev: 'M9 5l7 7-7 7', next: 'M15 5l-7 7 7 7', loop: 'M17 3l3 3-3 3M4 11V9a3 3 0 0 1 3-3h13M7 21l-3-3 3-3m13-2v2a3 3 0 0 1-3 3H4', twin: 'M8 8h12v12H8zM4 16V4h12', mark: 'M6 4h12v17l-6-4-6 4z', rec: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z'
 };
 const I = n => `<svg ${n === 'prev' || n === 'next' ? 'class="fl" ' : ''}viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
@@ -200,7 +200,7 @@ VIEWS.today = () => {
   const dn = l.new + l.rev, all = dn + dueList().length + Math.max(0, D.set.goal - l.new), pr = all ? Math.round(100 * dn / all) : 100, nx = due[0] || w;
   view.innerHTML = `<div class="hero mini"><div class="row nw"><div class="ring" style="--p:${pr}" role="img" aria-label="إنجاز اليوم ${N(pr)} بالمئة">${N(pr)}٪</div><div class="grow"><h1>إنجاز اليوم</h1><p>${nx ? (due.length ? 'مراجعة: ' : 'حفظ: ') + label(...nx) : 'اكتمل الحفظ'}</p></div>${gear}</div>
   ${nx ? `<button class="go" data-do="start" data-f="${nx[0]}" data-t="${nx[1]}">${I('mic')}بدء التسميع</button>` : ''}</div>
-  ${markBtn()}<div class="tiles">${tile('golistenw', 'loop', 'استماع وتكرار', w ? `data-f="${w[0]}" data-t="${w[1]}"` : 'data-f="0" data-t="6"')}${tile('tab', 'book', 'قراءة المصحف', 'data-v="mushaf"')}${tile('tab', 'twin', 'الآيات المتشابهة', 'data-v="twins"')}${tile('tab', 'quiz', 'اختبر حفظك', 'data-v="quiz"')}${tile('dhikr', 'beads', 'الأذكار', 'data-v="-2"')}${tile('hadith', 'heart', 'الأحاديث', 'data-v="-1"')}${tile('mutun', 'mic', 'متون التجويد', 'data-v=""')}${LANG === 'ar' ? tile('signs', 'bulb', 'علامات المصحف', 'data-v=""') : ''}</div>
+  ${markBtn()}<div class="tiles">${tile('golistenw', 'loop', 'استماع وتكرار', w ? `data-f="${w[0]}" data-t="${w[1]}"` : 'data-f="0" data-t="6"')}${tile('tab', 'book', 'قراءة المصحف', 'data-v="mushaf"')}${tile('tab', 'twin', 'الآيات المتشابهة', 'data-v="twins"')}${tile('tab', 'quiz', 'اختبر حفظك', 'data-v="quiz"')}${tile('dhikr', 'beads', 'الأذكار', 'data-v="-2"')}${tile('hadith', 'heart', 'الأحاديث', 'data-v="-1"')}${tile('mutun', 'mic', 'متون التجويد', 'data-v=""')}${tile('signs', 'bulb', 'علامات المصحف', 'data-v=""')}</div>
   ${D.set.ready ? '' : `<div class="card"><h2>تجهيز خطة الحفظ</h2><p class="soft">اختيار سورة البداية ومقدار الحفظ اليومي، ثم تحديد السور المحفوظة سابقاً لتدخل في المراجعة.</p><button class="p" data-do="settings">إعداد الخطة</button></div>`}
   <div class="card"><h2>المراجعة</h2>${due.length ? `<p class="soft">${ayat(dueList().length)} حان وقت تسميعها</p>` + due.slice(0, 4).map(r => `<div class="item"><span>${label(...r)}</span><button class="p" data-do="start" data-f="${r[0]}" data-t="${r[1]}">تسميع</button></div>`).join('') + (due.length > 4 ? `<p class="soft small">تبقّى بعدها ${plural(due.length - 4, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعاً')}</p>` : '') : `<p class="soft">${Object.keys(D.mem).length ? 'لا مراجعة مستحقّة اليوم.' : 'تظهر هنا الآيات المحفوظة حين يأتي موعد مراجعتها.'}</p>`}</div>
   <div class="card"><h2>الحفظ الجديد</h2>${w ? `<p class="soft">${l.new >= D.set.goal ? 'اكتمل ورد اليوم، بارك الله في هذا الحفظ. الورد التالي:' : 'ورد اليوم:'}</p><p>${label(...w)}</p><p class="q sm">${A[w[0]].w.slice(0, 8).join(' ')}${A[w[0]].w.length > 8 ? ' …' : ''}</p><div class="row"><button class="p" data-do="listen" data-f="${w[0]}" data-t="${w[1]}">استماع وتكرار</button><button data-do="start" data-f="${w[0]}" data-t="${w[1]}">تسميع</button><button class="g" data-do="open" data-g="${w[0]}">قراءة</button></div>` : '<p>اكتمل حفظ القرآن كاملاً، هنيئاً.</p>'}</div>
@@ -288,7 +288,7 @@ VIEWS.mushaf = () => {
   <div class="tools">${tool('ppage', PL ? 'stop' : 'play', PL ? 'إيقاف' : 'استماع', PL ? 'التلاوة تعمل' : 'لهذه الصفحة', PL)}${tool('reciter', 'user', 'القارئ', RECITERS[D.set.reciter])}${tool('repeat', 'loop', 'تكرار', 'كل آية ' + times(D.set.each))}${tool('hide', 'eye', HIDE ? 'إظهار النص' : 'إخفاء النص', HIDE ? 'اضغط الآية لكشفها' : 'لاختبار الحفظ', HIDE)}</div>
   <div class="card ${HIDE ? 'hid' : ''}" id="page">${h}</div></div>
   <div class="row nw sp" style="margin-top:14px"><button data-do="page" data-v="${p - 1}" ${p < 2 ? 'disabled' : ''}>السابقة</button><label style="width:110px"><input aria-label="رقم الصفحة" inputmode="numeric" data-ch="jpage" value="${N(p)}" style="text-align:center;margin:0"></label><button data-do="page" data-v="${p + 1}" ${p > 603 ? 'disabled' : ''}>التالية</button></div>
-  <div class="row" style="margin-top:12px"><button data-do="start" data-f="${gs[0]}" data-t="${gs[gs.length - 1]}">تسميع الصفحة</button><button class="g" data-do="lines">${D.set.lines ? 'خط كبير' : 'أسطر المصحف'}</button>${LANG === 'ar' ? `<button class="g" data-do="signs" data-v="">${I('bulb')} معاني العلامات</button>` : ''}</div>
+  <div class="row" style="margin-top:12px"><button data-do="start" data-f="${gs[0]}" data-t="${gs[gs.length - 1]}">تسميع الصفحة</button><button class="g" data-do="lines">${D.set.lines ? 'خط كبير' : 'أسطر المصحف'}</button><button class="g" data-do="signs" data-v="">${I('bulb')} معاني العلامات</button></div>
   <p class="soft small">لحفظ مكان الوقوف: الضغط على آخر آية قُرئت، ثم «وصلت إلى هنا». والضغط على أي آية يفتح أيضاً التفسير والاستماع والمتشابهات. الكلمات الحمراء أخطأ التسميع فيها سابقاً، ويزول لونها حين تُقرأ صحيحة.</p></div>`;
   drawSearch(); fitLines();
 };
@@ -807,6 +807,9 @@ const SH = {
   note(g) {
     open(head('ملاحظة للتذكّر') + `<p class="soft">${label(g, g)}</p><label>علامة تساعد على التفريق بين الآيتين<textarea id="note" rows="4" maxlength="500">${esc(D.notes[g] || '')}</textarea></label><button class="p" style="width:100%;margin-top:12px" data-do="savenote" data-g="${g}">حفظ</button>`);
   },
+  support() {
+    open(head('ادعم التطبيق') + `<p>التطبيق مجاني كله وبلا إعلانات. والدعم اختياري، ولا يفتح ميزة ولا يغلقها.</p><p>انشره لمن يحفظ القرآن، ولا تنسَ من عمل عليه من دعائك.</p><button class="p" style="width:100%;margin-top:12px" data-do="share">مشاركة التطبيق</button>`);
+  },
   sources() {
     const x = (t, p, u, l) => `<div class="item" style="display:block"><h2>${t}</h2><p>${p}</p>${u ? `<a href="${u}" target="_blank" rel="noopener">${l}</a>` : ''}</div>`;
     open(head('مصادر التطبيق') + x('نص القرآن الكريم وخطه', 'مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص عن عاصم بالرسم العثماني، الإصدار 3.0 من منصة مطوري برمجيات القرآن الكريم. النص والخط منقولان كما هما بلا تعديل.', 'https://qurancomplex.gov.sa/quran-developer-platform', 'qurancomplex.gov.sa')
@@ -815,6 +818,7 @@ const SH = {
       + (MEALS[LANG] ? '' : x('التفسير', 'التفسير الميسّر، مجمع الملك فهد لطباعة المصحف الشريف، بنسخة مشروع تنزيل.', 'https://tanzil.net/trans/', 'صفحة التفسير في تنزيل'))
       + (LANG === 'en' ? x('English meaning', 'Translation by Muhammad Marmaduke Pickthall, from the Tanzil Project copy. It was compared with scans of the 1930 printing, and misprints in the digital copy were corrected. It has not yet been reviewed by a scholar.', 'https://tanzil.net/trans/', 'Tanzil translations page') + x('English tafsir', 'Tafsir al-Jalalayn, translated by Feras Hamza, Royal Aal al-Bayt Institute for Islamic Thought, Jordan. The text is not copied into the app. The verse page opens on their site.', 'https://www.altafsir.com', 'altafsir.com') : '')
       + (LANG === 'tr' ? x('Türkçe meal', "Elmalılı Muhammed Hamdi Yazır'ın mealinden sadeleştirilmiş metin, Tanzil Projesi nüshası. Sadeleştireni kaynakta belirtilmemiştir. Bazı yerler anlamca çevrilmiştir, müellifin kendi ifadesinden farklı olabilir. İkinci bir dijital nüshayla karşılaştırıldı, açık baskı hataları ve metne karışmış bölüm başlıkları düzeltildi. Ticari olmayan kullanım içindir. Henüz bir âlim tarafından gözden geçirilmedi.", 'https://tanzil.net/trans/', 'Tanzil çeviriler sayfası') : '')
+      + (LANG === 'tr' ? x('Mushaf işaretleri', Object.entries({ d: 'Vakıf, sekte, imale, işmam ve teshil açıklamaları.', m: 'Medine Mushafı’nın vakıf işaretleri.', a: 'Medine Mushafı’nın okuma işaretleri.' }).map(([k, v]) => `<b>${SIGNREF.tr.src[k][0]}</b>: ${v}`).join('<br>') + '<br>Diğer 11 kartın kısa açıklaması, Medine Mushafı’nın ekindeki anlama göre bu uygulama için yazılmıştır.', SIGNREF.tr.src.d[1], 'Tecvidli Elif-Ba') : '')
       + (LANG === 'tr' ? x('Türkçe tefsir', "“Kur'an Yolu Türkçe Meal ve Tefsir”, Diyanet İşleri Başkanlığı. Metin uygulamaya kopyalanmadı, ayetin sayfası Diyanet'in resmî sitesinde açılır.", 'https://kuran.diyanet.gov.tr', 'kuran.diyanet.gov.tr') : '')
       + x('مكية أو مدنية', 'بيانات مشروع تنزيل. والوصف للسورة، وقد يختلف العلماء في بعض آياتها.', 'https://tanzil.net/docs/quran_metadata', 'بيانات تنزيل')
       + x('أسباب النزول', '«لباب النقول في أسباب النزول» للإمام جلال الدين السيوطي (ت ٩١١هـ)، دار إحياء العلوم، بيروت، بنص مجموعة OpenITI. أُخذت منه روايات مختارة عزاها إلى البخاري أو مسلم، وقوبلت بنسخة رقمية ثانية، وصُحّحت أخطاء طباعة ظاهرة. ليست حصراً لأسباب النزول.', 'https://github.com/OpenITI/0925AH/tree/master/data/0911Suyuti/0911Suyuti.LubabNuqul', 'نص الكتاب')
@@ -860,6 +864,7 @@ const SH = {
     ${Off.can() && !window.Native ? '<button class="g" style="margin-top:12px" data-do="voice">ملفات التسميع بالصوت</button>' : ''}
     <h2 style="margin-top:22px">نسخة احتياطية</h2><p class="soft small">التقدّم محفوظ على هذا الجهاز وحده، ومسح بيانات المتصفح يزيله.</p><div class="row"><button class="g" data-do="export">تنزيل نسخة</button><button class="g" data-do="import">استرجاع نسخة</button></div>
     </details>
+    <button class="g" style="width:100%;margin-top:12px" data-do="support">${I('heart')} ادعم التطبيق</button>
     <button class="g" style="width:100%;margin-top:12px" data-do="sources">${I('book')} مصادر التطبيق</button><p style="text-align:center;margin-top:14px"><a href="privacy${LANG === 'ar' ? '' : '-' + LANG}.html">سياسة الخصوصية</a></p>`);
   }
 };
@@ -1021,11 +1026,14 @@ VIEWS.hadith = () => {
 // متون التجويد: '' القائمة، 'tuhfa' أبواب المتن، 'tuhfa:2' باب منه
 /* دليل علامات المصحف: الشرح بلفظ ملحق مصحف المدينة، والأمثلة من نص المصحف نفسه */
 let SG = '';
+// في غير العربية: المصطلح من المصدر ورابطه، والشرح بلفظ المصحف العربي. لا ترجمة من عندنا، وما لا مصدر له بهذه اللغة لا يظهر
+const sref = (id, i) => window.SIGNREF?.[LANG]?.[id][i], AR = t => LANG === 'ar' ? t : `<span class="arx" lang="ar" dir="rtl">${t}</span>`;
+const sname = s => window.SIGNREF?.[LANG]?.names[s.id] || s.t;
 VIEWS.signs = () => {
   const s = SIGNS.find(x => x.id === SG);
-  if (!s) { view.innerHTML = `<div class="row nw sp"><h1>دليل علامات المصحف</h1>${gear}</div><p class="soft">معنى العلامات التي تظهر فوق الكلمات وبينها</p><div class="menu">${SIGNS.map(x => `<button class="dsec dbook" data-do="signs" data-v="${x.id}"><b>${N(x.l.length)}</b><span>${x.t}<small>${x.d}</small></span>${I('next')}</button>`).join('')}</div>${signSrc}`; return; }
+  if (!s) { view.innerHTML = `<div class="row nw sp"><h1>دليل علامات المصحف</h1>${gear}</div><p class="soft">معنى العلامات التي تظهر فوق الكلمات وبينها</p><div class="menu">${SIGNS.map(x => `<button class="dsec dbook" data-do="signs" data-v="${x.id}"><b>${N(LANG === 'ar' ? x.l.length : x.l.filter((_, i) => sref(x.id, i)).length)}</b><span>${sname(x)}${LANG === 'ar' ? `<small>${x.d}</small>` : ''}</span>${I('next')}</button>`).join('')}</div>${signSrc()}`; return; }
   const ex = ([su, ay, f, t, hi]) => { const g = gid(su, ay), w = A[g].w; return `<div class="sgx"><div class="q sm">${w.slice(f, t).map((x, i) => hi.includes(i + f) ? `<mark>${x}</mark>` : x).join(' ')}${t === w.length ? ` <span class="end">\u06DD${NA(ay)}</span>` : ''}</div><button class="g" data-do="open" data-g="${g}">${label(g, g)} ${I('next')}</button></div>`; };
-  view.innerHTML = `<button class="g" data-do="signs" data-v="">${I('prev')} دليل علامات المصحف</button><h1 class="dt">${s.t}</h1>` + s.l.map(x => `<div class="card sg"><div class="row nw sgh">${x.c ? `<span class="sgc" aria-hidden="true">${x.c === '\u06DD' ? '\u06DD' + NA(1) : '\u06DE\u06E9\u0671'.includes(x.c) ? x.c : '\u00A0' + x.c}</span>` : ''}<h2>${x.t}</h2></div><p>${x.x}</p>${x.e.map(ex).join('')}${x.p ? `<details><summary>كل المواضع في القرآن (${N(x.p.length)})</summary><div class="sgp">${x.p.map(([a, b]) => `<button class="g" data-do="open" data-g="${gid(a, b)}">${label(gid(a, b), gid(a, b))}</button>`).join('')}</div></details>` : ''}</div>`).join('') + signSrc;
+  view.innerHTML = `<button class="g" data-do="signs" data-v="">${I('prev')} دليل علامات المصحف</button><h1 class="dt">${sname(s)}</h1>` + s.l.map((x, i) => { const r = sref(s.id, i), z = r && SIGNREF[LANG].src[r[1]]; if (LANG !== 'ar' && !r) return ''; return `<div class="card sg"><div class="row nw sgh">${x.c ? `<span class="sgc" aria-hidden="true">${x.c === '\u06DD' ? '\u06DD' + NA(1) : '\u06DE\u06E9\u0671'.includes(x.c) ? x.c : '\u00A0' + x.c}</span>` : ''}<h2>${r ? r[0] : AR(x.t)}</h2></div>${r && r[2] ? `<p class="noteb" lang="${LANG}" dir="ltr">${r[2]}</p>` : z ? `${LANG === 'en' ? '' : `<p class="small soft">${z[0]}</p>`}<button class="p" style="width:100%" data-do="signsrc" data-v="${s.id}:${i}">قراءة الشرح عند المصدر</button>` : ''}${LANG === 'ar' ? `<p>${x.x}</p>` : `<details><summary>الشرح بالعربية</summary><p class="arx" lang="ar" dir="rtl">${x.x}</p></details>`}${x.e.map(ex).join('')}${x.p ? `<details><summary>كل المواضع في القرآن (${N(x.p.length)})</summary><div class="sgp">${x.p.map(([a, b]) => `<button class="g" data-do="open" data-g="${gid(a, b)}">${label(gid(a, b), gid(a, b))}</button>`).join('')}</div></details>` : ''}</div>`; }).join('') + signSrc();
   document.fonts.load('40px "KFGQPC Hafs"', '\u0671').then(fitSigns, () => { });
 };
 // العلامة وحدها في وسط مربعها، بحسب حدود رسمها في الخط
@@ -1037,7 +1045,7 @@ function fitSigns() {
     e.innerHTML = `<svg viewBox="${(x0 + x1 - z) / 2} ${(y0 + y1 - z) / 2} ${z} ${z}" width="66" height="66"><text direction="ltr" font-size="40" fill="currentColor" style="white-space:pre">${t}</text></svg>`;
   });
 }
-const signSrc = '<p class="small soft">الشرح منقول باختصار من «اصطلاحات الضبط» و«علامات الوقف» في آخر مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف. وأحكام الأداء تُؤخذ بالتلقي عن معلّم متقن.</p>';
+const signSrc = () => LANG === 'tr' ? '' : LANG !== 'ar' ? '<p class="small soft">الشرح العربي من ملحق مصحف المدينة النبوية</p>' : '<p class="small soft">الشرح منقول باختصار من «اصطلاحات الضبط» و«علامات الوقف» في آخر مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف. وأحكام الأداء تُؤخذ بالتلقي عن معلّم متقن.</p>';
 let MU = '';
 const MUTUN_AUDIO = false; // تجعله نسخة النشر false حتى يصل إذن التسجيل
 VIEWS.mutun = () => {
@@ -1075,6 +1083,7 @@ const DO = {
   },
   offdel: async () => { await Off.remove(); OFFH = false; WARM = false; sheet.close(); render(); toast('حُذفت ملفات التسميع بالصوت'); },
   lang: () => SH.lang(), setlang: d => { if (d.v === LANG) return sheet.close(); stopPlay(); D.set.lang = d.v; save(); location.reload(); }, tab: d => d.v === 'recite' && tab === 'recite' && !SS ? startSession(gid(RC.s, RC.f), gid(RC.s, RC.t), D.set.flow) : go(d.v), settings: () => SH.settings(), close: () => sheet.close(),
+  signsrc: d => { const [id, i] = d.v.split(':'); open_(SIGNREF[LANG].src[sref(id, i)[1]][1]); },
   ayah: d => { const e = HIDE && !sheet.open && document.querySelector(`#page .ay[data-g="${d.g}"]`); if (e && !e.classList.contains('open')) e.classList.add('open'); else SH.ayah(+d.g); }, tafsir: d => SH.tafsir(+d.g), similar: d => SH.similar(+d.g), asbab: d => SH.asbab(+d.g), meal: d => SH.meal(+d.g), tafext: d => open_(MEALS[LANG].url(A[+d.g].s, A[+d.g].a)), hadith: d => { HD = +d.v; go('hadith'); }, mutun: d => { MU = d.v; const [id, c] = MU.split(':'); if (c != null) { D.mutun = { ...D.mutun, [id]: +c }; save(); } go('mutun'); }, signs: d => { SG = d.v; go('signs'); }, mloop: (d, e) => { const a = $('mta'), b = document.querySelector('[data-do=mloop]'); a.loop = !a.loop; b.setAttribute('aria-pressed', a.loop); b.classList.toggle('p', a.loop); }, surah: d => SH.surah(+d.s), listen: d => SH.listen(+d.f, +d.t),
   open: d => { sheet.close(); stopSession(); SQ = ''; FOUND = +d.g; D.page = A[+d.g].page; save(); go('mushaf'); document.querySelector(`.ay[data-g="${d.g}"]`)?.scrollIntoView({ block: 'center' }); },
   page: d => turn(+d.v), goback: () => goBack(), mmore: () => { MN += 20; render(); }, start: d => startSession(+d.f, +d.t, !d.one && D.set.flow), startrc: () => startSession(gid(RC.s, RC.f), gid(RC.s, RC.t), D.set.flow),
@@ -1102,6 +1111,13 @@ const DO = {
   qstart: d => { QZ = { type: d.v, pool: d.v === 'surah' ? surahPool() : pool(), n: 0, ok: 0 }; nextQ(); }, qnext: nextQ, qquit: () => { const tw = QZ && (QZ.type === 'twin' || QZ.type === 'book'); QZ = null; go(tw ? 'twins' : 'quiz'); },
   qans: d => { const c = QZ.c; if (c.sel != null) return; c.sel = +d.i; c.right = !!c.o[c.sel].ok; if (c.right) QZ.ok++; render(); },
   qshow: () => { QZ.c.shown = true; render(); }, qself: d => { const c = QZ.c; if (c.sel != null) return; c.sel = 0; c.right = d.v === '1'; if (c.right) QZ.ok++; render(); },
+  support: () => SH.support(),
+  // الرابط العام الآن، ويُستبدل برابط المتجر بعد النشر
+  share: async () => {
+    const url = 'https://nour-apps.github.io/quran/';
+    if (window.Native?.share) return Native.share(url);
+    try { if (navigator.share) return await navigator.share({ url }); await navigator.clipboard.writeText(url); toast('نُسخ رابط التطبيق'); } catch (e) { if (e.name !== 'AbortError') toast(url); }
+  },
   export: () => { if (window.Native) return Native.save('tasmee-backup.json', JSON.stringify(D)); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' })); a.download = 'tasmee-backup.json'; a.click(); },
   import: () => { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json'; f.onchange = async () => { try { const o = JSON.parse(await f.files[0].text()); if (!o || typeof o.mem !== 'object' || typeof o.set !== 'object') throw 0;
     const n = merge({}); for (const k in DEF.set) if (typeof o.set[k] === typeof DEF.set[k]) n.set[k] = o.set[k]; n.set.lang = LANG;

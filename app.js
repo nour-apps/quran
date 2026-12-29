@@ -35,7 +35,7 @@ const P = {
 const I = n => `<svg ${n === 'prev' || n === 'next' ? 'class="fl" ' : ''}viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 /* ---------- الحفظ على الجهاز ---------- */
-const DEF = { set: { name: '', size: 34, ui: 20, helped: false, font: 'clear', paper: 'ivory', theme: 'auto', flow: true, reciter: 'Husary_128kbps', goal: 5, start: 114, dir: 'up', lines: false, each: 3, range: 1, lang: 'ar', gap: 0, speed: 1, aid: 'none', ready: false, words: true, stop: true, vow: false, ai: false }, mem: {}, miss: {}, log: {}, notes: {}, page: 1, mark: null };
+const DEF = { set: { name: '', size: 34, ui: 20, helped: false, font: 'clear', paper: 'ivory', theme: 'auto', flow: true, reciter: 'Husary_128kbps', goal: 5, start: 114, dir: 'up', lines: false, each: 3, range: 1, lang: 'ar', gap: 0, speed: 1, aid: 'none', ready: false, words: true, stop: true, haraka: true, ai: false }, mem: {}, miss: {}, log: {}, notes: {}, page: 1, mark: null };
 let D;
 const merge = o => ({ ...DEF, ...o, set: { ...DEF.set, ...(o && o.set) } });
 try { D = merge(JSON.parse(localStorage.tasmee || '{}')); } catch { D = merge({}); }
@@ -309,7 +309,7 @@ VIEWS.recite = () => {
   <button class="p" style="width:100%;margin-top:12px" data-do="startrc">${I('mic')}بدء التسميع</button>
   <label class="chk"><input type="checkbox" data-ch="aid" ${D.set.aid === 'first' ? 'checked' : ''}>إظهار أول كلمة من كل آية للمساعدة</label>
   <label class="chk"><input type="checkbox" data-ch="flow" ${D.set.flow ? 'checked' : ''}>الانتقال وحده إلى السورة التالية</label>
-  ${Off.judge() ? `<label class="chk"><input type="checkbox" data-ch="vow" ${D.set.vow ? 'checked' : ''}>فحص الحركات (تجريبي)</label>` : ''}</div>
+  ${Off.judge() ? `<label class="chk"><input type="checkbox" data-ch="haraka" ${D.set.haraka ? 'checked' : ''}>فحص الحركات (تجريبي)</label>` : ''}</div>
   ${clip ? `<div class="card"><h2>تسجيلك</h2><audio controls src="${clip}" style="width:100%;margin-top:10px"></audio></div>` : ''}
   ${!isSecureContext ? `<p class="soft">${NOSAFE}</p>` : Off.can() ? '' : `<p style="color:var(--bad)">هذا المتصفح لا يدعم التسميع بالصوت. جرّب ${BR}.</p>`}</div>`;
 };
@@ -540,7 +540,7 @@ function onJudge(p, quiet, no, alt = []) {
   p.forEach((c, i) => { const h = Phon.heard([c])[0]; if (h) { s.jh.push(h); s.ja.push([Phon.heard([alt[i]?.[0] || '<'])[0] || '', alt[i]?.[1] || 0]); } });
   if (s.jh.length > 90) { s.jh = s.jh.slice(-60); s.ja = s.ja.slice(-60); s.jk = Math.max(s.jk, Math.min(s.pos, s.W.length) - 6, 0); }
   // كلمة مضت ثم أعادها القارئ وغلط فيها: يُفحص كل ما قيل بين سكتتين على ما مضى أيضاً
-  if (D.set.vow) onVowels(p, alt, quiet);
+  if (D.set.haraka) onVowels(p, alt, quiet);
   s.jr ||= []; if (!s.jr.length) s.j0 = s.jk;
   p.forEach((c, i) => { const h = Phon.heard([c])[0]; if (h) s.jr.push([h, [Phon.heard([alt[i]?.[0] || '<'])[0] || '', alt[i]?.[1] || 0]]); }); s.jr = s.jr.slice(-60);
   if (quiet && s.jr.length) {
@@ -1128,7 +1128,7 @@ document.addEventListener('change', e => {
   else if (c === 'qsrc') qsrc = v;
   else if (c === 'flow') { D.set.flow = t.checked; save(); }
   else if (c === 'words') { D.set.words = t.checked; save(); if (!t.checked) wordClear(); }
-  else if (c === 'vow') { D.set.vow = t.checked; save(); }
+  else if (c === 'haraka') { D.set.haraka = t.checked; save(); }
   else if (c === 'aid') { D.set.aid = t.checked ? 'first' : 'none'; save(); }
   else if (c === 'twin') { TW.in = v; TW.i = 0; render(); }
   else if (c[0] === 'r') {

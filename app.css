@@ -175,7 +175,6 @@ html[lang=tr] body,html[lang=tr] .sname{font-family:system-ui,-apple-system,"Seg
 .ay .cw{background:var(--tint);box-shadow:0 0 0 4px var(--tint);border-radius:6px}.ay .cw:not(.miss){color:var(--main)}
 .hid .ay:not(.open) .cw{background:none;box-shadow:none;color:transparent}
 
-.way{display:flex;align-items:center;gap:12px;text-align:start}.way small{display:block;font-weight:400;color:var(--soft)}.way[aria-pressed=true]{outline:2px solid var(--main);outline-offset:-2px}.way svg{flex:none}
 .jumped{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:10px;font-size:.9rem;color:var(--soft)}.jumped button{width:100%;min-height:54px;border:2px solid var(--gold,#e7bd55);display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.02rem}
 
 /* التسميع: الكلمة شفافة في مكانها، ثم خفيفة عند نطقها، ثم ثابتة */

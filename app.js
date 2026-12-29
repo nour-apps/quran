@@ -34,7 +34,7 @@ const P = {
 const I = n => `<svg ${n === 'prev' || n === 'next' ? 'class="fl" ' : ''}viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
 /* ---------- الحفظ على الجهاز ---------- */
-const DEF = { set: { name: '', size: 34, ui: 20, helped: false, font: 'clear', paper: 'ivory', theme: 'auto', flow: true, reciter: 'Husary_128kbps', goal: 5, start: 114, dir: 'up', lines: false, exact: true, each: 3, range: 1, lang: 'ar', gap: 0, speed: 1, aid: 'none', ready: false, off: false, words: true }, mem: {}, miss: {}, log: {}, notes: {}, page: 1, mark: null };
+const DEF = { set: { name: '', size: 34, ui: 20, helped: false, font: 'clear', paper: 'ivory', theme: 'auto', flow: true, reciter: 'Husary_128kbps', goal: 5, start: 114, dir: 'up', lines: false, each: 3, range: 1, lang: 'ar', gap: 0, speed: 1, aid: 'none', ready: false, words: true }, mem: {}, miss: {}, log: {}, notes: {}, page: 1, mark: null };
 let D;
 const merge = o => ({ ...DEF, ...o, set: { ...DEF.set, ...(o && o.set) } });
 try { D = merge(JSON.parse(localStorage.tasmee || '{}')); } catch { D = merge({}); }
@@ -298,7 +298,7 @@ function turn(p) { if (p < 1 || p > 604) return; FOUND = null; D.page = p; save(
 let RC = null;
 const rangeForm = r => `<div class="grid"><label class="wide">السورة<select data-ch="rs">${surahOpts(r.s)}</select></label><label>من الآية<select data-ch="rf">${ayOpts(r.s, r.f)}</select></label><label>إلى الآية<select data-ch="rt">${ayOpts(r.s, r.t)}</select></label></div>`;
 VIEWS.recite = () => {
-  if (D.set.off && !WARM && window.Off) setTimeout(() => D.set.off && OFFH && !WARM && smartLoad().catch(() => { }), 300);
+  setTimeout(prewarm, 300);
   if (!RC) RC = { s: 1, f: 1, t: S[0].len }; // الفاتحة كاملة، والتغيير حر
   view.innerHTML = `<h1>التسميع</h1><div class="card">${rangeForm(RC)}
   <label class="chk" style="margin-top:8px"><input type="checkbox" data-ch="aid" ${D.set.aid === 'first' ? 'checked' : ''}>إظهار أول كلمة من كل آية للمساعدة</label>
@@ -308,45 +308,39 @@ VIEWS.recite = () => {
   ${clip ? `<div class="card"><h2>تسجيلك</h2><audio controls src="${clip}" style="width:100%;margin-top:10px"></audio></div>` : ''}
   <button style="width:100%;margin-top:16px" data-do="tab" data-v="miss">${I('mark')}<span>أخطائي</span>${missList().length ? `<span>(${N(missList().length)})</span>` : ''}</button>
   <button class="g" style="width:100%;margin-top:16px" data-do="help">${I('quiz')} كيف يعمل التسميع؟</button>
-  ${!isSecureContext ? `<p class="soft">${NOSAFE}</p>` : SR || D.set.off ? '' : `<p style="color:var(--bad)">هذا المتصفح لا يدعم التسميع بالصوت. جرّب ${BR}.</p>`}`;
+  ${!isSecureContext ? `<p class="soft">${NOSAFE}</p>` : Off.can() ? '' : `<p style="color:var(--bad)">هذا المتصفح لا يدعم التسميع بالصوت. جرّب ${BR}.</p>`}`;
 };
 
-/* ---------- طريقة التسميع: العادي بخدمة المتصفح، والذكي بنموذج على الجهاز ---------- */
-const SMART_OPEN = true; // فترة التجربة: التسميع الذكي مفتوح للجميع حتى يُركَّب الشراء من المتجر
-setTimeout(() => D.set.off && window.Off && offCheck());
+/* ---------- التسميع بالصوت: نموذج يعمل على الجهاز نفسه ---------- */
 let OFFP = null, OFFH = null; // نسبة التنزيل، وهل الملفات محفوظة على الجهاز
-const smartOK = () => SMART_OPEN && !!window.Off && Off.can();
-// إن نقصت ملفات الذكي (نسخة جديدة أو تنزيل لم يكتمل) يُطلب تنزيلها، ولا يتحول التسميع إلى العادي وحده
+// إن نقصت الملفات (أول مرة أو تنزيل لم يكتمل) تظهر بطاقة تنزيلها
 const offCheck = () => Off.has().then(h => { const was = OFFH; OFFH = h; if (was !== h && !SS && $('offc')) render(); return h; }, () => { });
-const offCard = () => {
-  if (!smartOK()) return '';
-  if (OFFH === null) offCheck();
-  const b = (v, on, t, p) => `<button class="opt way" data-do="way" data-v="${v}" aria-pressed="${on}">${I(on ? 'check' : 'mic')}<span><b>${t}</b><small>${p}</small></span></button>`;
-  return `<div class="card" id="offc"><h2>طريقة التسميع</h2>${b('std', !D.set.off, 'عادي', 'تظهر الكلمات أثناء القراءة، ويحتاج إنترنت غالباً')}${b('smart', D.set.off, 'ذكي', 'مخصّص للقرآن ويعمل بلا إنترنت. تظهر الكلمات أثناء القراءة بتأخير بسيط')}${D.set.off && OFFH === false && OFFP === null ? `<p style="margin-top:12px">يلزم تنزيل ملفات التسميع الذكي مرة واحدة.</p><button class="p" style="width:100%;margin-top:8px" data-do="offget">تنزيل وتفعيل</button>` : ''}${OFFP !== null ? `<p class="soft">جارٍ التنزيل. تبقى هذه الصفحة مفتوحة حتى يكتمل.</p><div class="bar"><i id="offb" style="width:${OFFP}%"></i></div>` : ''}</div>`;
-};
-// إن أُغلقت الصفحة قسراً أثناء تحميل النموذج فالجهاز لا يتحمّله، فنرجع إلى العادي
+setTimeout(() => Off.can() && offCheck());
+const offCard = () => `<div id="offc">${Off.can() && (OFFH === false || OFFP !== null) ? `<div class="card"><h2>التسميع بالصوت</h2>${OFFP !== null ? `<p class="soft">جارٍ التنزيل. تبقى هذه الصفحة مفتوحة حتى يكتمل.</p><div class="bar"><i id="offb" style="width:${OFFP}%"></i></div>` : `<p class="soft">${DLTEXT}</p><button class="p" style="width:100%;margin-top:10px" data-do="offget">تنزيل ملفات التسميع</button>`}</div>` : ''}</div>`;
+const DLTEXT = 'تُنزَّل ملفاته مرة واحدة، ثم يعمل بلا إنترنت. الحجم نحو ٨٥ ميغابايت، والأفضل على الواي فاي.';
+// إن أُغلقت الصفحة قسراً أثناء تحميل النموذج فقد لا يتحمّله الجهاز، فلا يُحمَّل وحده بعدها، بل عند ضغط الميكروفون
 const GUARD = 'tasmee-smart-loading';
-let WARM = false; // أول تشغيل للنموذج أبطأ، فيُشغَّل مرة على صمت قبل القراءة
+let WARM = false, WEAK = false; // أول تشغيل للنموذج أبطأ، فيُشغَّل مرة على صمت قبل القراءة
 function smartLoad() { localStorage.setItem(GUARD, '1'); const done = () => localStorage.removeItem(GUARD); return Off.ask({ warm: !WARM }).then(() => { WARM = true; done(); }, e => { done(); throw e; }); }
+const prewarm = () => { if (OFFH && !WARM && !WEAK) smartLoad().catch(() => { }); };
 addEventListener('pagehide', () => localStorage.removeItem(GUARD));
 
 /* ---------- جلسة التسميع ---------- */
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const BR = IOS ? 'سفاري' : 'كروم';
 const NOSAFE = 'الميكروفون لا يعمل على هذا الرابط التجريبي، ويحتاج رابطاً آمناً (https). يمكن التسميع الآن بزر «إظهار الآية»';
 const phons = (g, i) => Phon.word(A[g].w[i], A[g].a <= 2 && Core.muqName(A[g].c[i].replace(/ /g, '')) ? A[g].c[i].replace(/ /g, '') : null);
 const sessWords = (f, t) => {
   const W = [];
-  for (let g = f; g <= t; g++) A[g].w.forEach((x, i) => { const c = A[g].c[i].replace(/ /g, ''); W.push({ g, i, x, n: Core.norm(c), r: Core.rough(c), m: A[g].a <= 2 ? Core.muqName(c) : null, p: phons(g, i) }); });
+  for (let g = f; g <= t; g++) A[g].w.forEach((x, i) => W.push({ g, i, x, p: phons(g, i) }));
   return W;
 };
 function startSession(f, t, flow) {
   stopPlay(); sheet.close(); clip = null;
   const W = sessWords(f, t);
   SS = { f, t, f0: f, t0: t, flow: !!flow, W, st: Array(W.length).fill(''), err: new Set(), chk: new Set(), pos: 0, tries: 0, res: [], words: 0, voice: false, on: false, done: false, h: [], hp: 0 };
-  if (D.set.off && OFFH) smartLoad().catch(() => { }); // تجهيز النموذج قبل الضغط على الميكروفون
-  render(); scrollTo(0, 0); setTimeout(D.set.off ? pbook : qstream, 600);
+  prewarm(); // تجهيز النموذج قبل الضغط على الميكروفون
+  render(); scrollTo(0, 0); setTimeout(pbook, 600);
   if (!D.set.helped) { D.set.helped = true; save(); SH.help(); }
 }
 function drawSession() {
@@ -366,7 +360,7 @@ function drawSession() {
   <button class="grow big" data-do="hintw">${I('bulb')}كلمة مساعدة</button>
   <div class="micbox"><button class="mic" id="mic" data-do="mic" aria-label="بدء الاستماع">${I('mic')}</button><span id="mict">اضغط واقرأ</span></div>
   <button class="grow big" data-do="showa">${I('eye')}إظهار الآية</button></div></div></div>`;
-  paint(); heard(SR || D.set.off ? 'اضغط الميكروفون ثم اقرأ' : 'القراءة غيباً، ثم «إظهار الآية» للمقارنة');
+  paint(); heard(isSecureContext && Off.can() ? 'اضغط الميكروفون ثم اقرأ' : 'القراءة غيباً، ثم «إظهار الآية» للمقارنة');
 }
 const heard = t => { const e = $('heard'); if (e) e.textContent = t; };
 function paint(live, soft, soon) {
@@ -400,8 +394,8 @@ function mark(s, r) {
 }
 function commit(r, unsure) {
   const s = SS, moved = r.ok.length > 0;
-  mark(s, r); s.pos = r.pos; s.near = -1; if (moved) s.tries = 0;
-  if (s.pos >= s.W.length && s.voice) return advance(r.rest);
+  mark(s, r); s.pos = r.pos; if (moved) s.tries = 0;
+  if (s.pos >= s.W.length && s.voice) return advance();
   // خطأ مؤكد: كلمة مكان كلمة أو إسقاط. وما لم يتضح يُطلب إعادته مرة قبل أن يُعدّ خطأ
   const stray = !r.miss && r.left > 0; let bad = r.miss && !unsure;
   if (!bad && (r.miss || stray)) bad = ++s.tries >= 2 || (stray && moved && r.left >= 3);
@@ -412,33 +406,9 @@ function commit(r, unsure) {
   else heard('أسمعك، تابع القراءة');
   paint();
 }
-const run = text => Core.accept(Core.align(text, SS.W, SS.pos, { strict: D.set.exact, atStart: SS.pos === 0 || SS.W[SS.pos]?.i === 0, basmalaIsText: SS.f === 0 && SS.pos === 0, near: 1 + Math.min(2, SS.tries) }), SS.pos);
 /* الانتقال مع القارئ: إن قرأ بداية آية أو سورة أخرى فُتحت له، ومعها زر يرجعه إلى موضعه */
-let QS = null;
-function qstream() {
-  if (QS) return QS;
-  const Q = { n: [], g: [], idx: new Map() };
-  A.forEach((a, g) => a.c.forEach((c, i) => { const n = Core.norm(c); if (!i) { const k = Q.n.length; Q.idx.has(n) ? Q.idx.get(n).push(k) : Q.idx.set(n, [k]); } Q.n.push(n); Q.g.push(g); }));
-  return QS = Q;
-}
 // بين آيات متطابقة البداية: التي في السورة نفسها بعد الموضع، وإلا بداية سورة وحيدة، وإلا ينتظر كلمة أخرى
 const nearest = l => { const s = SS, c = s.W[s.pos].g, same = l.filter(g => A[g].s === A[c].s), f = same.find(g => g > c), st = l.filter(g => A[g].a <= 2); return f ?? (same.length === 1 ? same[0] : st.length === 1 ? st[0] : null); };
-function target(text, r) {
-  const s = SS, w = s.W[r.pos]; if (!w || r.empty) return null;
-  const x = Core.locate(text, qstream(), Math.max(r.ok.length, Core.opening(text)), nearest); if (!x) return null;
-  const c = w.g;
-  // ما طابق كله فهو قراءة في الموضع أو إعادة قريبة. ووسط السورة يلزمه أربع كلمات أو آية كاملة
-  if (!r.miss && !r.left && (r.ok.length || x.g >= s.f && x.g <= s.t)) return null;
-  if (x.len < 4 && A[x.g].a > 2 && x.len < A[x.g].c.length) return null;
-  // آية تلي الموضع مباشرة: خطأ في آخر الآية وليس انتقالاً. والانتقال داخل السورة يلزمه ترك آية كاملة
-  if (x.g === c || x.g === c + 1 && w.i > 0) return null;
-  // كلمات من الآية الحالية نفسها تشبه بداية آية أخرى
-  const t = Core.tok(text).slice(x.o, x.o + 3).join(' '), here = s.W.filter(y => y.g === c).map(y => y.n).join(' ');
-  if (here.includes(t)) return null;
-  // الآية الأولى القصيرة قبلها (الحروف المقطعة أو البسملة) تُعرض معها إن قُرئت
-  const a = A[x.g]; if (a.a === 2) { const W = sessWords(x.g - 1, x.g), q = Core.accept(Core.align(text, W, 0, { strict: true, atStart: true, basmalaIsText: x.g === 1 }), 0); if (q.ok.length > W.filter(y => y.g < x.g).length) return x.g - 1; }
-  return x.g;
-}
 function jump(g, r) {
   const s = SS; mark(s, r); s.pos = r.pos;
   const f = s.W[s.pos].g, k0 = s.W.findIndex(w => w.g === f);
@@ -448,41 +418,13 @@ function jump(g, r) {
   if (sheet.open) sheet.close();
   render(); scrollTo(0, 0); micUI(); heard('أسمعك، تابع القراءة');
 }
-function passage(f, t) { Object.assign(SS, { f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, near: -1, buf: '', live: null, cand: null, back: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
+function passage(f, t) { Object.assign(SS, { f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, cand: null, back: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
 function goBack() {
   const s = SS, b = s.back; if (!b) return; book(); save();
-  passage(b.f, b.t); s.st = b.st; s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = b.pos; s.jumped = true; s.deaf = performance.now() + 700; // بقية ما قُرئ قبل الضغط
+  passage(b.f, b.t); s.st = b.st; s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = b.pos; s.deaf = performance.now() + 700; // بقية ما قُرئ قبل الضغط
   render(); micUI(); heard(s.on ? 'أسمعك، تابع القراءة' : 'التسميع متوقف مؤقتاً');
 }
-// النموذج التجريبي يخطئ أكثر، فلا تُحمَّر الكلمة معه إلا بعد إعادتها
-function onSpeech(finals, interim, sure) {
-  if (!SS || SS.done) return;
-  for (const alts of finals) {
-    // ما ظهر أثناء القراءة ثابت، ولو أضاعه النص الأخير
-    const lv = SS.live; SS.live = null;
-    if (lv && lv.from === SS.pos && lv.pos > run(alts[0]).pos) { commit({ ...lv, miss: false, left: 0, rest: '' }); if (!SS || SS.done) return; if (SS.pos === 0) continue; }
-    const all = alts.filter(x => x.trim()).map(run); if (!all.length) continue;
-    let best = D.set.exact ? all[0] : all.slice().sort((a, b) => b.ok.length - a.ok.length)[0];
-    const said = alts[0], bas = Core.opening(said), both = SS.buf ? SS.buf + ' ' + said : '', rb = both && run(both); let text = said;
-    if (!best.ok.length && bas && bas >= Core.tok(said).length) continue; // استعاذة أو بسملة وحدها قبل السورة
-    if (rb && rb.pos > best.pos) { best = rb; text = both; } // ما قبل الوقفة يوضح ما بعدها
-    if (!best.ok.length && SS.jumped && best.left) { SS.jumped = false; continue; } // بقية المقطع الذي انتقلنا به
-    SS.jumped = false;
-    const g = target(text, best) ?? (rb && text === said && !best.ok.length ? target(both, rb) : null);
-    if (g != null) { jump(g, best); const q = run(text); if (q.ok.length) commit(q, true); else if (both) commit(run(both), true); if (!SS || SS.done) return; continue; }
-    SS.buf = best.miss || best.left ? text.trim().split(/\s+/).slice(best.ok.length + best.skip.length).slice(-14).join(' ') : '';
-    commit(best, D.set.off || all.some(x => x.pos > best.pos)); if (!SS || SS.done) return;
-  }
-  // النص المسموع لا يُعرض أبداً. وكل كلمة صحيحة تظهر فوراً، إلا الأخيرة فتظهر حين تُسمع مرتين أو بعدها وقفة
-  if (interim) { let r = run(interim), tx = interim; if (SS.buf) { const t = SS.buf + ' ' + interim, b = run(t); if (b.pos > r.pos) { r = b; tx = t; } }
-    const ok = r.ok, z = ok[ok.length - 1], g = target(tx, r), was = SS.cand; SS.cand = g;
-    // الانتقال أثناء القراءة يلزمه وقفة أو سماع الموضع نفسه مرتين
-    if (g != null && (sure || g === was)) { const lv = SS.live; if (lv && lv.from === SS.pos && lv.pos > r.pos) { if (g === SS.W[lv.pos]?.g) return; r = { ...lv }; } jump(g, r); SS.jumped = true; paint(run(interim).ok.slice(0, sure ? undefined : -1)); return; }
-    const show = sure || z <= SS.near ? ok : ok.slice(0, -1), end = show.length ? show[show.length - 1] + 1 : SS.pos;
-    if (end > (SS.live?.from === SS.pos ? SS.live.pos : SS.pos)) SS.live = { from: SS.pos, ok: show, soft: r.soft.filter(k => k < end), skip: r.skip.filter(k => k < end), pos: end };
-    const l = SS.live?.from === SS.pos ? SS.live : { ok: show, soft: r.soft }; paint(l.ok, l.soft); SS.near = z ?? -1; }
-}
-/* التسميع الذكي: النموذج يعيد أصواتاً متصلة، فتُتابَع التلاوة صوتاً صوتاً. الكلمة تظهر خفيفة عند نطقها وتثبت حين تكتمل صحيحة */
+/* النموذج يعيد أصواتاً متصلة، فتُتابَع التلاوة صوتاً صوتاً. الكلمة تظهر خفيفة عند نطقها وتثبت حين تكتمل صحيحة */
 let PB = null;
 const pbook = () => PB ||= Phon.book(A.map((a, g) => a.w.slice(0, 16).map((_, i) => phons(g, i))), g => A[g].a > 1);
 function ptarget(r) {
@@ -500,7 +442,7 @@ function onPhones(p, pause) {
   const r = Phon.track(s.h, s.W, s.pos, s.tries > 0);
   if (r.pos > s.pos) {
     const h = s.h.slice(r.used); s.cand = null;
-    commit({ ...r, miss: false, left: 0, rest: '' }, true);
+    commit({ ...r, miss: false, left: 0 }, true);
     if (!SS || SS.done) return;
     SS.h = h; SS.hp = 0; if (SS.pos && r.live != null) paint(null, null, r.live); return;
   }
@@ -510,19 +452,18 @@ function onPhones(p, pause) {
   }
   if (pause) { // سكت القارئ ولم تكتمل الكلمة المنتظرة
     const n = s.h.length - s.hp; s.hp = s.h.length;
-    if (!r.back && n >= 4) return commit({ ok: [], soft: [], skip: [], pos: s.pos, miss: r.miss, left: 1, rest: '' }, true);
+    if (!r.back && n >= 4) return commit({ ok: [], soft: [], skip: [], pos: s.pos, miss: r.miss, left: 1 }, true);
   }
   paint(null, null, r.live);
 }
 // نهاية المقطع: تُحفظ نتيجته، ثم تُفتح السورة التالية وحدها والميكروفون يعمل، حتى آخر القرآن
-function advance(rest) {
+function advance() {
   const s = SS, f = s.t + 1;
   if (!s.flow || f >= A.length) return finish();
   book(); save();
   passage(f, S[A[f].s - 1].first + S[A[f].s - 1].len - 1);
   if (sheet.open) sheet.close();
   render(); scrollTo(0, 0); micUI(); heard(A[f].a === 1 ? 'أحسنت. الآن سورة ' + S[A[f].s - 1].name : 'أسمعك، تابع القراءة');
-  if (rest) onSpeech([[rest]], '');
 }
 let rec = null, WL = null;
 // تبقى الشاشة مضاءة ما دام التسميع يعمل، فإن انطفأت يتوقف الميكروفون
@@ -530,36 +471,18 @@ async function awake() { try { if (!WL) { WL = await navigator.wakeLock.request(
 document.addEventListener('visibilitychange', () => { if (!document.hidden && SS && SS.on) awake(); });
 function micOn() {
   if (!isSecureContext) { heard(NOSAFE); return; }
-  if (D.set.off) { if (OFFP !== null) return heard('جارٍ التنزيل. تبقى هذه الصفحة مفتوحة حتى يكتمل.'); if (OFFH === false) return SH.smart(); return micOffline(); }
-  if (!SR) return toast('التسميع بالصوت غير مدعوم في هذا المتصفح. جرّب ' + BR);
-  if (MR) stopRecord();
-  SS.on = SS.voice = true; micUI(); awake();
-  const r = rec = new SR(), t0 = Date.now(); let seen = 0;
-  r.lang = 'ar-SA'; r.interimResults = true; r.maxAlternatives = 3; r.continuous = !/Android/i.test(navigator.userAgent);
-  r.onstart = () => heard('أسمعك، تفضّل بالقراءة');
-  r.onresult = e => {
-    if (rec !== r) return;
-    const fin = []; let inter = '';
-    for (let i = seen; i < e.results.length; i++) { const x = e.results[i]; if (x.isFinal && i === seen) { fin.push(Array.from(x, y => y.transcript)); seen++; } else inter += ' ' + x[0].transcript; }
-    onSpeech(fin, inter.trim());
-  };
-  r.onerror = e => {
-    if (e.error === 'no-speech' || e.error === 'aborted') return;
-    const M = { 'not-allowed': 'لم يُسمح باستخدام الميكروفون. يمكن السماح به من إعدادات المتصفح', 'service-not-allowed': IOS ? 'يلزم تفعيل الإملاء: الإعدادات، عام، لوحة المفاتيح، تمكين الإملاء' : 'خدمة التعرّف على الصوت غير متاحة في هذا المتصفح', 'audio-capture': 'لا يوجد ميكروفون موصول', network: 'خدمة التعرّف على الصوت تحتاج إنترنت ومتصفح ' + BR };
-    toast(M[e.error] || 'توقّف التعرّف على الصوت'); micOff();
-  };
-  r.onend = () => { if (rec === r && SS && SS.on) setTimeout(() => { if (rec === r && SS && SS.on) micOn(); }, Date.now() - t0 < 600 ? 250 : 0); };
-  try { r.start(); } catch { micOff(); }
-}
-function micOffline() {
+  if (!Off.can()) return toast('التسميع بالصوت غير مدعوم في هذا المتصفح. جرّب ' + BR);
+  if (OFFP !== null) return heard('جارٍ التنزيل. تبقى هذه الصفحة مفتوحة حتى يكتمل.');
+  if (OFFH === false) return SH.smart();
+  if (OFFH === null) return void offCheck().then(h => { if (h !== undefined && SS && !SS.on) micOn(); });
   if (MR) stopRecord();
   const s = SS; s.on = s.voice = true; s.h = []; s.hp = 0; micUI(); heard('جارٍ التجهيز، لحظات'); awake();
   const mine = () => SS === s && !s.done;
   const r = rec = Off.listen({
     ready: () => rec === r && heard('أسمعك، تفضّل بالقراءة'),
-    lost: () => { if (rec === r && mine() && s.on) micOffline(); },
+    lost: () => { if (rec === r && mine() && s.on) micOn(); },
     heard: (p, pause) => { if (mine()) onPhones(p, pause); },
-    error: k => { if (!mine()) return; toast(k === 'denied' ? 'لم يُسمح باستخدام الميكروفون. يمكن السماح به من إعدادات المتصفح' : k === 'nomic' ? 'لا يوجد ميكروفون موصول' : 'تعذّر تشغيل التسميع الذكي على هذا الجهاز. يمكن اختيار العادي'); if (rec === r) micOff(); }
+    error: k => { if (!mine()) return; toast(k === 'denied' ? 'لم يُسمح باستخدام الميكروفون. يمكن السماح به من إعدادات المتصفح' : k === 'nomic' ? 'لا يوجد ميكروفون موصول' : 'تعذّر تشغيل التسميع بالصوت على هذا الجهاز. يمكن التسميع بزر «إظهار الآية»'); if (rec === r) micOff(); }
   });
 }
 function micOff() { const r = rec; rec = null; WL?.release().catch(() => { }); if (SS) SS.on = false; if (r) try { r.abort ? r.abort() : r.stop(true); } catch { } micUI(); if (SS && !SS.done && $('heard')) { paint(); heard('التسميع متوقف مؤقتاً'); } }
@@ -687,7 +610,7 @@ let LS = null;
 const asbab = g => ASBAB[A[g].s + ':' + A[g].a];
 const SH = {
   smart() {
-    open(head('التسميع الذكي') + `<p>يستمع إلى التلاوة على هذا الجهاز نفسه، ولا يُرسَل الصوت إلى أحد.</p><p class="soft">تظهر الكلمات أثناء القراءة بتأخير بسيط. قد يخطئ في كلمات قُرئت صحيحة، ولا يكشف أخطاء التجويد.</p>${OFFH ? '<button class="g danger" style="width:100%;margin-top:14px" data-do="offdel">حذف الملفات من الجهاز</button>' : '<p class="soft">تُنزَّل ملفاته مرة واحدة، ثم يعمل بلا إنترنت. الحجم نحو ٨٥ ميغابايت، والأفضل على الواي فاي.</p><button class="p" style="width:100%;margin-top:14px" data-do="offget">تنزيل وتفعيل</button>'}`);
+    open(head('التسميع بالصوت') + `<p>يستمع إلى التلاوة على هذا الجهاز نفسه، ولا يُرسَل الصوت إلى أحد.</p><p class="soft">تظهر الكلمات أثناء القراءة بتأخير بسيط. قد يخطئ في كلمات قُرئت صحيحة، ولا يكشف أخطاء التجويد.</p>${OFFH ? '<button class="g danger" style="width:100%;margin-top:14px" data-do="offdel">حذف الملفات من الجهاز</button>' : `<p class="soft">${DLTEXT}</p><button class="p" style="width:100%;margin-top:14px" data-do="offget">تنزيل ملفات التسميع</button>`}`);
   },
   lang() {
     const nt = { ar: 'تتغيّر لغة الأزرار والشرح. القرآن والأحاديث والأذكار والتفسير تبقى بالعربية.', en: 'This changes buttons and help text. The Quran, hadith and adhkar stay in Arabic. Tap a verse for its English meaning.', tr: "Düğmelerin ve açıklamaların dili değişir. Kur'an, hadisler ve zikirler Arapça kalır. Türkçe meal için ayete dokunun." };
@@ -746,7 +669,7 @@ const SH = {
       + x('راحة الروح', 'كتاب «راحة الروح»، اعتنى بجمعها وترتيبها محمود محمد الدرة، دار الهدي النبوي للتزكية والتعليم، إسطنبول، الطبعة الثالثة، ربيع الأول ١٤٤٦هـ. نُقل من صور نسخة ورقية، والحقوق لصاحب الكتاب وداره. الآيات فيه معروضة من نص تنزيل، والأعداد كما طُبعت.')
       + x('متون التجويد', 'تحفة الأطفال للشيخ سليمان الجمزوري بتحقيق الشيخ محمد تميم الزعبي، والمقدمة الجزرية للإمام ابن الجزري (ت ٨٣٣هـ) بتحقيق الدكتور غانم قدوري الحمد، من «الكتاب الناطق» (٢٠١٧) في أرشيف الإنترنت، ومعه تسجيل المتنين بصوت الدكتور أيمن رشدي سويد. قوبلت كلمات المتنين بنسخة ويكي مصدر. وبين طبعات المتنين فروق يسيرة في بعض الكلمات، فقد يختلف المسموع قليلاً عن المكتوب.', 'https://archive.org/details/Audiobook_Attuhfah_and_Al_Djazariyyah_without_Explanation', 'صفحة الكتاب')
       + x('التلاوات', 'تسجيلات القرّاء من موقع EveryAyah.', 'https://everyayah.com', 'everyayah.com')
-      + x('التسميع الذكي', 'نموذج أصوات القرآن zipformer v3.1 من Quran-Lab، برخصتهم NPL-1.2 التي تجعله مجانياً دائماً بلا دفع ولا إعلانات، وتشغّله مكتبة ONNX Runtime.', 'https://huggingface.co/Quran-Lab/zipformer_p-arabic-v3', 'huggingface.co')
+      + x('التسميع بالصوت', 'نموذج أصوات القرآن zipformer v3.1 من Quran-Lab، برخصتهم NPL-1.2 التي تجعله مجانياً دائماً بلا دفع ولا إعلانات، وتشغّله مكتبة ONNX Runtime.', 'https://huggingface.co/Quran-Lab/zipformer_p-arabic-v3', 'huggingface.co')
       + x('أسطر المصحف', 'مواضع بداية الأسطر ونهايتها في مصحف المدينة (طبعة ١٤٠٥)، من مشروع DigitalKhatt، برخصة MIT. والنص المعروض نص تنزيل.', 'https://github.com/DigitalKhatt', 'github.com')
       + x('توقيت الكلمات', 'توقيت كلمات التلاوة من مشروع quran-align، برخصة CC BY 4.0، بعد ضغط الملفات وحذف آيات قليلة لم يكتمل توقيتها.', 'https://github.com/cpfair/quran-align', 'github.com')
       + x('ما ليس منقولاً عن مصدر شرعي', 'مواعيد المراجعة (بعد يوم ثم ٣ و٧ و١٤ و٣٠ و٦٠ و٩٠ يوماً)، وأسئلة الاختبار، وتلوين الكلمات المختلفة، ونسبة الإتقان: كلها تنظيم آلي من التطبيق، تُركَّب على النص المنقول ولا تغيّره. وترتيب المعلّم أو المعلّمة أولى منها.'));
@@ -760,7 +683,7 @@ const SH = {
   },
   help() {
     const st = (n, t, p) => `<div class="step"><b>${N(n)}</b><div><h2>${t}</h2><p class="soft">${p}</p></div></div>`;
-    open(head('كيف يعمل التسميع؟') + st(1, 'اضغط الميكروفون واقرأ', 'القراءة تكون غيباً، والكلمات مخفية. كل كلمة تُقرأ صحيحة تظهر من المصحف.') + st(2, 'عند اللون الأحمر أعد القراءة', 'الأحمر يعني أن الكلمة لم تُسمع صحيحة. تُعاد، أو تُتابَع القراءة فتبقى في «أخطائي» إلى أن تُقرأ صحيحة في تسميع قادم. وإن كانت صحيحة فالضغط عليها يزيل لونها.') + st(3, 'عند النسيان اضغط «كلمة مساعدة»', 'تظهر الكلمة التالية وحدها. وزر «إظهار الآية» يكشف الآية كاملة.') + st(4, 'بلا ميكروفون أيضاً', 'اقرأ غيباً، ثم اضغط «إظهار الآية» للمقارنة، واضغط على كل كلمة أخطأت فيها.') + '<p class="soft small">الميكروفون يتابع الكلمات ولا يحكم على التجويد أو التشكيل، وقد يخطئ. إن رفض كلمة صحيحة فزر «كلمة مساعدة» يتجاوزها، والضغط عليها بعد ذلك يلغي احتسابها خطأً. ويمرّ الصوت عبر خدمة المتصفح (غوغل في كروم، وأبل في سفاري).</p><button class="p" style="width:100%" data-do="close">فهمت</button>');
+    open(head('كيف يعمل التسميع؟') + st(1, 'اضغط الميكروفون واقرأ', 'القراءة تكون غيباً، والكلمات مخفية. كل كلمة تُقرأ صحيحة تظهر من المصحف.') + st(2, 'عند اللون الأحمر أعد القراءة', 'الأحمر يعني أن الكلمة لم تُسمع صحيحة. تُعاد، أو تُتابَع القراءة فتبقى في «أخطائي» إلى أن تُقرأ صحيحة في تسميع قادم. وإن كانت صحيحة فالضغط عليها يزيل لونها.') + st(3, 'عند النسيان اضغط «كلمة مساعدة»', 'تظهر الكلمة التالية وحدها. وزر «إظهار الآية» يكشف الآية كاملة.') + st(4, 'بلا ميكروفون أيضاً', 'اقرأ غيباً، ثم اضغط «إظهار الآية» للمقارنة، واضغط على كل كلمة أخطأت فيها.') + '<p class="soft small">الميكروفون يتابع الكلمات ولا يحكم على التجويد أو التشكيل، وقد يخطئ. إن رفض كلمة صحيحة فزر «كلمة مساعدة» يتجاوزها، والضغط عليها بعد ذلك يلغي احتسابها خطأً. ويُعالَج الصوت على هذا الجهاز، ولا يُرسَل إلى أحد.</p><button class="p" style="width:100%" data-do="close">فهمت</button>');
   },
   surah(s) {
     const x = S[s - 1], n = Array.from({ length: x.len }, (_, i) => x.first + i).filter(isMem).length;
@@ -776,7 +699,7 @@ const SH = {
     <details><summary>إعدادات إضافية</summary><div class="grid" style="margin-top:12px">
     <label>لون الصفحة<select data-ch="set" data-k="paper">${opts([['ivory', 'عاجي'], ['white', 'أبيض'], ['green', 'أخضر هادئ']], s.paper)}</select></label>
     <label>المظهر<select data-ch="set" data-k="theme">${opts([['auto', 'حسب الجهاز'], ['light', 'فاتح'], ['dark', 'داكن']], s.theme)}</select></label><label>القارئ<select data-ch="set" data-k="reciter">${opts(Object.entries(RECITERS), s.reciter)}</select></label></div>
-    <label class="chk" style="margin-top:10px"><input type="checkbox" data-ch="exact" ${s.exact ? 'checked' : ''}>لا تظهر الكلمة إلا بمطابقة تامة</label>
+    ${Off.can() ? '<button class="g" style="margin-top:12px" data-do="voice">ملفات التسميع بالصوت</button>' : ''}
     <h2 style="margin-top:22px">نسخة احتياطية</h2><p class="soft small">التقدّم محفوظ على هذا الجهاز وحده، ومسح بيانات المتصفح يزيله.</p><div class="row"><button class="g" data-do="export">تنزيل نسخة</button><button class="g" data-do="import">استرجاع نسخة</button></div>
     </details>
     <button class="g" style="width:100%;margin-top:12px" data-do="sources">${I('book')} مصادر التطبيق</button><p style="text-align:center;margin-top:14px"><a href="privacy${LANG === 'ar' ? '' : '-' + LANG}.html">سياسة الخصوصية</a></p>`);
@@ -966,18 +889,14 @@ const DO = {
   tset: d => { const t = tsb(); if (d.i != null) t.i = +d.i; if (d.n != null) t.n = +d.n; t.c = 0; save(); render(); scrollTo(0, 0); },
   dhikr: d => { DK = +d.v; go('dhikr'); }, dreset: () => { const c = dcount(); for (const k in c) if (k.startsWith(dkey() + ':')) delete c[k]; save(); render(); scrollTo(0, 0); },
   dcount: d => { const c = dcount(), v = c[d.k] || 0; if (v >= +d.n) return; c[d.k] = v + 1; save(); const b = document.querySelector(`[data-do=dcount][data-k="${d.k}"]`); b.outerHTML = cbtn(d.k, +d.n); document.querySelector(`[data-do=dcount][data-k="${d.k}"]`).focus({ preventScroll: true }); if (navigator.vibrate) navigator.vibrate(v + 1 >= +d.n ? 60 : 15); },
-  way: d => {
-    if (OFFP !== null) return;
-    if (d.v === 'std') { if (D.set.off) { D.set.off = false; save(); Off.drop(); WARM = false; render(); } return; }
-    if (!OFFH) return SH.smart(); if (!D.set.off) { D.set.off = true; save(); render(); } else SH.smart();
-  },
+  voice: () => SH.smart(),
   offget: async () => {
-    if (OFFP !== null) return; sheet.close(); OFFP = 0; render();
-    try { await Off.download(p => { OFFP = Math.round(100 * p); const b = $('offb'); if (b) b.style.width = OFFP + '%'; }); OFFH = true; D.set.off = true; save(); toast('اكتمل التنزيل، والتسميع الذكي مفعّل'); }
+    if (OFFP !== null) return; sheet.close(); OFFP = 0; if (!SS) render(); else heard('جارٍ التنزيل: ' + N(0) + '٪');
+    try { await Off.download(p => { const n = Math.round(100 * p); if (n === OFFP) return; OFFP = n; const b = $('offb'); if (b) b.style.width = n + '%'; if (SS && !SS.on) heard('جارٍ التنزيل: ' + N(n) + '٪'); }); OFFH = true; toast('اكتمل التنزيل، والتسميع بالصوت جاهز'); }
     catch { toast('لم يكتمل التنزيل. إعادة المحاولة تُكمل من حيث توقف'); }
-    OFFP = null; if (!SS && $('offc')) render();
+    OFFP = null; if (OFFH) prewarm(); if (!SS && $('offc')) render(); else if (SS && !SS.on) heard('اضغط الميكروفون ثم اقرأ');
   },
-  offdel: async () => { await Off.remove(); OFFH = false; D.set.off = false; save(); sheet.close(); render(); toast('حُذفت ملفات التسميع الذكي'); },
+  offdel: async () => { await Off.remove(); OFFH = false; WARM = false; sheet.close(); render(); toast('حُذفت ملفات التسميع بالصوت'); },
   lang: () => SH.lang(), setlang: d => { if (d.v === LANG) return sheet.close(); stopPlay(); D.set.lang = d.v; save(); location.reload(); }, tab: d => go(d.v), settings: () => SH.settings(), close: () => sheet.close(),
   ayah: d => { const e = HIDE && !sheet.open && document.querySelector(`#page .ay[data-g="${d.g}"]`); if (e && !e.classList.contains('open')) e.classList.add('open'); else SH.ayah(+d.g); }, tafsir: d => SH.tafsir(+d.g), similar: d => SH.similar(+d.g), asbab: d => SH.asbab(+d.g), meal: d => SH.meal(+d.g), tafext: d => open_(MEALS[LANG].url(A[+d.g].s, A[+d.g].a)), hadith: d => { HD = +d.v; go('hadith'); }, mutun: d => { MU = d.v; const [id, c] = MU.split(':'); if (c != null) { D.mutun = { ...D.mutun, [id]: +c }; save(); } go('mutun'); }, mloop: (d, e) => { const a = $('mta'), b = document.querySelector('[data-do=mloop]'); a.loop = !a.loop; b.setAttribute('aria-pressed', a.loop); b.classList.toggle('p', a.loop); }, surah: d => SH.surah(+d.s), listen: d => SH.listen(+d.f, +d.t),
   open: d => { sheet.close(); stopSession(); SQ = ''; FOUND = +d.g; D.page = A[+d.g].page; save(); go('mushaf'); document.querySelector(`.ay[data-g="${d.g}"]`)?.scrollIntoView({ block: 'center' }); },
@@ -1023,7 +942,6 @@ document.addEventListener('keydown', e => { if (e.target.id === 'sq' && e.key ==
 document.addEventListener('change', e => {
   const t = e.target, c = t.dataset.ch, v = t.value; if (!c) return;
   if (c === 'set' || c === 'setn') { D.set[t.dataset.k] = c === 'setn' ? +v : v.trim(); if (['start', 'dir', 'goal'].includes(t.dataset.k)) RC = null; save(); applySet(); if (sheet.open && !SS) render(); }
-  else if (c === 'exact') { D.set.exact = t.checked; save(); }
   else if (c === 'jsurah') turn(A[S[v - 1].first].page);
   else if (c === 'jjuz') turn(A[JUZ[v]].page);
   else if (c === 'jpage') { const p = latin(v); p >= 1 && p <= 604 ? turn(p) : render(); }
@@ -1042,4 +960,4 @@ document.addEventListener('change', e => {
 addEventListener('pagehide', () => { if (SS && SS.on) micOff(); });
 if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => { });
 applySet(); render();
-if (localStorage.getItem(GUARD)) { localStorage.removeItem(GUARD); if (D.set.off) { D.set.off = false; save(); render(); toast('توقّف التسميع الذكي لأن هذا الجهاز لم يتحمّله، ورجع العادي'); } }
+if (localStorage.getItem(GUARD)) { localStorage.removeItem(GUARD); WEAK = true; toast('أُغلق التطبيق أثناء تجهيز التسميع بالصوت. قد لا يتحمّله هذا الجهاز'); }

@@ -94,6 +94,8 @@ const TEXTS = [
 ["تكرار","Repeat","Tekrar"],
 ["كل آية *","Each verse: {1}","Her ayet: {1}"],
 ["إظهار النص","Show text","Metni göster"],
+["إظهار الصفحة","Show page","Sayfayı göster"],
+["إخفاء الصفحة","Hide page","Sayfayı gizle"],
 ["إخفاء النص","Hide text","Metni gizle"],
 ["اضغط الآية لكشفها","Tap a verse to reveal it","Açmak için ayete dokun"],
 ["لاختبار الحفظ","To test yourself","Ezberi sınamak için"],

@@ -360,13 +360,30 @@ function drawSession() {
     h += `<span class="w" id="w${k}" data-do="word" data-k="${k}">${w.x}</span> `;
     if (k === s.W.length - 1 || s.W[k + 1].g !== g) h += `<span class="end">\u06DD${NA(A[g].a)}</span> `;
   });
-  view.innerHTML = `<div class="row nw sp"><h1 style="font-size:1.15rem">${label(s.f, s.t)}</h1><button class="g" data-do="quit">إنهاء</button></div><button class="g modeb" data-do="flipstop" id="modeb">${modeName()}</button><div class="bar" style="margin-top:8px"><i id="sbar"></i></div>${h}</div></div>
+  view.innerHTML = `<div class="row nw sp"><h1 style="font-size:1.15rem">${label(s.f, s.t)}</h1><button class="g" data-do="quit">إنهاء</button></div><button class="g modeb" data-do="flipstop" id="modeb">${modeName()}</button><div class="bar" style="margin-top:8px"><i id="sbar"></i></div><div class="row nw snav"><button class="g" data-do="spage" data-v="-1">${I('prev')}السابق</button><button class="g" data-do="peek" id="peekb"></button><button class="g" data-do="spage" data-v="1">التالي${I('next')}</button></div>${h}</div></div>
   <div class="row"><button class="g" style="margin:14px auto 0" data-do="record" id="rec">تسجيل صوتي</button></div>
   <div style="height:130px"></div><div class="dock"><div>${s.back ? `<div class="jumped" id="jumped"><span>انتقلت إلى ${label(s.f, s.f)}</span><button data-do="goback">${I('prev')}<b>رجوع إلى ${label(s.back.f, s.back.f)}</b></button></div>` : ''}<div class="heard" id="heard" role="status"></div><div class="row nw" style="align-items:flex-end">
   <button class="grow big" data-do="hintw">${I('bulb')}كلمة مساعدة</button>
   <div class="micbox"><button class="mic" id="mic" data-do="mic" aria-label="بدء الاستماع">${I('mic')}</button><span id="mict">اضغط واقرأ</span></div>
   <button class="grow big" data-do="showa">${I('eye')}إظهار الآية</button></div></div></div>`;
-  paint(); heard(isSecureContext && Off.can() ? 'اضغط الميكروفون ثم اقرأ' : 'القراءة غيباً، ثم «إظهار الآية» للمقارنة');
+  peekUI(); paint(); heard(isSecureContext && Off.can() ? 'اضغط الميكروفون ثم اقرأ' : 'القراءة غيباً، ثم «إظهار الآية» للمقارنة');
+}
+// إظهار الصفحة باختيار القارئ: النص يبقى خفيفاً، والكلمة تثبت حين تُقرأ
+function peekUI() { const b = $('peekb'); if (!b) return; b.innerHTML = I('eye') + (SS.peek ? 'إخفاء الصفحة' : 'إظهار الصفحة'); b.setAttribute('aria-pressed', !!SS.peek); view.querySelectorAll('.sheetpage').forEach(e => e.classList.toggle('peek', !!SS.peek)); view.querySelectorAll('.w.h').forEach(e => SS.peek ? e.removeAttribute('aria-hidden') : e.setAttribute('aria-hidden', 'true')); }
+// الصفحة السابقة أو التالية قبل إتمام الحالية. وما قُرئ من صفحة لم تكتمل يعود كما كان عند الرجوع إليها
+function sessPage(d) {
+  const s = SS, at = Math.min(s.pos, s.W.length - 1), p = A[s.W[at].g].page, q = p + d > 604 ? 1 : p + d < 1 ? 604 : p + d;
+  book(); save(); s.keep ||= new Map(); s.keep.delete(p);
+  if (s.pos < s.W.length && s.st.some((x, k) => x && A[s.W[k].g].page === p)) {
+    const old = new Set(s.old); s.W.forEach((w, k) => { if (k === s.W.length - 1 || s.W[k + 1].g !== w.g) k < s.pos && old.add(w.g); });
+    s.keep.set(p, { f: s.f, t: s.t, st: s.st, err: s.err, chk: s.chk, pos: s.pos, old, eyes: s.eyes });
+  }
+  const b = s.keep.get(q), g = PAGES[q][0], l = PAGES[q][PAGES[q].length - 1], e = S[A[l].s - 1];
+  if (b) { passage(b.f, b.t); s.st = b.st; s.err = b.err; s.chk = b.chk; s.pos = s.jk = b.pos; s.old = b.old; s.eyes = b.eyes; }
+  else passage(g, g >= s.f && g <= s.t ? s.t : e.first + e.len - 1);
+  s.flow = true; s.turn = 0; s.jno = (s.no || 0) + 2; s.deaf = performance.now() + 700;
+  if (sheet.open) sheet.close();
+  render(); if (!b) scrollTo(0, 0); micUI(); heard(s.on ? 'أسمعك، تابع القراءة' : isSecureContext && Off.can() ? 'اضغط الميكروفون ثم اقرأ' : 'القراءة غيباً، ثم «إظهار الآية» للمقارنة');
 }
 const heard = t => { const e = $('heard'); if (e) e.textContent = t; };
 function paint(live, soft, soon) {
@@ -376,7 +393,7 @@ function paint(live, soft, soon) {
     const v = s.st[k] === 'skip' ? '' : s.st[k] ? (s.err.has(k) ? 'bad' : s.st[k]) : seen.has(k) ? sf.has(k) ? 'bad' : 'ok' : '', aid = D.set.aid === 'first' && w.i === 0;
     const cls = 'w ' + (v ? v + ' tap' : aid ? '' : 'h') + (s.chk.has(k) ? ' chk' : !v && s.err.has(k) ? ' miss' : '') + (s.st[k] === 'skip' && !v ? ' tap' : '') + (k === soon && !v ? ' soon' : k === pos && !v && !aid ? ' cur' : '');
     // الكلمة في مكانها من السطر من أول الجلسة، شفافة إلى أن تُقرأ، فلا تتحرك السطور
-    if (e.className !== cls) { e.className = cls; v || aid || k === soon ? e.removeAttribute('aria-hidden') : e.setAttribute('aria-hidden', 'true'); }
+    if (e.className !== cls) { e.className = cls; v || aid || k === soon || s.peek ? e.removeAttribute('aria-hidden') : e.setAttribute('aria-hidden', 'true'); }
   });
   // تابع القراءة في الموضع الجديد: اختاره، فيختفي زر الرجوع
   if (s.back && s.pos < s.W.length && (s.pos >= 12 || s.pos >= 8 && s.W[s.pos].g !== s.f)) { s.back = null; $('jumped')?.remove(); }
@@ -384,18 +401,18 @@ function paint(live, soft, soon) {
   const at = Math.min(pos, s.W.length - 1), pg = A[s.W[at].g].page;
   if (pg > s.pg) { // صفحة جديدة: تظهر من أولها
     const was = s.pg; s.pg = pg; view.querySelectorAll('[data-pg]').forEach(e => { e.hidden = +e.dataset.pg > pg; });
-    if (was) { const e = view.querySelector(`[data-pg="${pg}"]`); e.classList.add('fresh'); s.turn = performance.now() + 1300; setTimeout(() => { if (SS === s && e.isConnected) scrollBy({ top: e.getBoundingClientRect().top - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 500); }
+    if (was) { const e = view.querySelector(`[data-pg="${pg}"]`); e.classList.add('fresh'); s.turn = performance.now() + 1300; setTimeout(() => { if (SS === s && e.isConnected) scrollBy({ top: e.getBoundingClientRect().top - 66, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 500); }
   }
   if (performance.now() < s.turn) return;
   const c = $('w' + at), r = c.getBoundingClientRect();
-  if (r.top > innerHeight - ($('mic')?.closest('.dock').offsetHeight || 130) - 90 || r.top < 60) scrollBy({ top: r.top - innerHeight * .35 });
+  if (r.top > innerHeight - ($('mic')?.closest('.dock').offsetHeight || 130) - 90 || r.top < 100) scrollBy({ top: r.top - innerHeight * .35 });
 }
 // كشف كلمات بطلب من القارئ (تلميح أو إظهار الآية)
 function reveal(n, kind) { while (n-- > 0 && SS.pos < SS.W.length) SS.st[SS.pos++] = kind; SS.tries = 0; SS.sus = null; SS.jh = []; SS.jr = []; SS.jk = SS.pos; if (SS.on && SS.held != null) heard('أسمعك، تابع القراءة'); if (SS.pos >= SS.W.length && SS.voice) return advance(); paint(); }
 // ما ثبت نطقه صحيحاً ينكشف من نص المصحف، ويتوقف التسميع عند أول خطأ حتى يُعاد صحيحاً
 // الخطأ المؤكد أحمر ويُحسب، والكلمة التي لم يُسمع بعضها منقّطة للتأكد ولا تُحسب
 function mark(s, r) {
-  const c = new Set(r.chk || []); r.ok.forEach(k => s.st[k] = 'ok'); r.skip.forEach(k => s.st[k] = 'skip');
+  const c = new Set(r.chk || []); r.ok.forEach(k => { s.st[k] = 'ok'; if (s.peek) (s.eyes ||= new Set()).add(s.W[k].g); }); r.skip.forEach(k => s.st[k] = 'skip');
   [...r.soft, ...r.skip].forEach(k => c.has(k) && !s.err.has(k) ? s.chk.add(k) : s.err.add(k));
 }
 // تنبيه قصير عند الخطأ، ولا يُسمع أثناءه حتى لا يدخل صوته في التلاوة
@@ -453,10 +470,10 @@ function jump(g, r) {
   if (sheet.open) sheet.close();
   render(); scrollTo(0, 0); micUI(); heard('أسمعك، تابع القراءة');
 }
-function passage(f, t) { Object.assign(SS, { seen: 0, re: 0, sus: null, fin: null, jh: [], jr: [], jk: 0, f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, cand: null, back: null, held: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
+function passage(f, t) { Object.assign(SS, { old: null, eyes: null, seen: 0, re: 0, sus: null, fin: null, jh: [], jr: [], jk: 0, f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, cand: null, back: null, held: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
 function goBack() {
   const s = SS, b = s.back; if (!b) return; book(); save();
-  passage(b.f, b.t); s.st = b.st; s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = b.pos; s.deaf = performance.now() + 700; // بقية ما قُرئ قبل الضغط
+  passage(b.f, b.t); s.st = b.st; s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = s.jk = b.pos; s.deaf = performance.now() + 700; // بقية ما قُرئ قبل الضغط
   render(); micUI(); heard(s.on ? 'أسمعك، تابع القراءة' : 'التسميع متوقف مؤقتاً');
 }
 /* النموذج يعيد أصواتاً متصلة، فتُتابَع التلاوة صوتاً صوتاً. الكلمة تظهر خفيفة عند نطقها وتثبت حين تكتمل صحيحة */
@@ -612,12 +629,13 @@ function stopSession() { if (!SS) return; micOff(); stopRecord(); SS = null; }
 function book() {
   const s = SS;
   const by = {}; s.W.forEach((w, k) => (by[w.g] ||= []).push(s.st[k] && s.err.has(k) ? 'bad' : s.st[k] && s.chk.has(k) ? 'chk' : s.st[k]));
-  const full = Object.entries(by).filter(([, v]) => v.every(Boolean));
+  const full = Object.entries(by).filter(([g, v]) => v.every(Boolean) && !s.old?.has(+g));
   const x0 = v => v !== 'chk'; // ما لم يُسمع بوضوح لا يزيد خطأ ولا يزيل خطأ سابقاً
   const wrong = v => v === 'bad' || v === 'hint' || (v === 'shown' && s.voice);
   s.res.push(...full.map(([g, v]) => { const e = v.map((x, i) => wrong(x) ? i : -1).filter(i => i >= 0); 
-    v.forEach((_, i) => { const k = g + ':' + i; if (e.includes(i)) D.miss[k] = (D.miss[k] || 0) + 1; else if (x0(v[i])) delete D.miss[k]; }); // قُرئت صحيحة: يزول أثر الخطأ القديم
-    grade(+g, e.length); return { g: +g, e }; }));
+    v.forEach((_, i) => { const k = g + ':' + i; if (e.includes(i)) D.miss[k] = (D.miss[k] || 0) + 1; else if (x0(v[i]) && !s.eyes?.has(+g)) delete D.miss[k]; }); // قُرئت صحيحة: يزول أثر الخطأ القديم
+    if (!s.eyes?.has(+g)) grade(+g, e.length); // ما قُرئ والنص ظاهر لا يُحسب حفظاً
+    return { g: +g, e }; }));
   s.words += full.reduce((n, [, v]) => n + v.length, 0);
 }
 function finish() {
@@ -1028,6 +1046,7 @@ const DO = {
   note: d => SH.note(+d.g), savenote: d => { const v = $('note').value.trim(); if (v) D.notes[d.g] = v; else delete D.notes[d.g]; save(); sheet.close(); if (!SS) render(); toast('حُفظت الملاحظة'); },
   setstop: d => { D.set.stop = d.v === '1'; save(); view.querySelectorAll('[data-do=setstop]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === d.v)); $('modep').textContent = modeText(); },
   flipstop: () => { D.set.stop = !D.set.stop; save(); $('modeb').innerHTML = modeName(); },
+  spage: d => sessPage(+d.v), peek: () => { SS.peek = !SS.peek; peekUI(); },
   hintw: () => { if (SS.pos < SS.W.length) reveal(1, 'hint'); },
   showa: () => { const s = SS, g = s.W[s.pos]?.g; if (g != null) reveal(s.W.filter((w, k) => k >= s.pos && w.g === g).length, 'shown'); },
   word: d => { const s = SS, k = +d.k; if (!s.st[k]) return; if (s.chk.has(k)) { s.chk.delete(k); s.st[k] = 'ok'; } else if (s.err.has(k) || s.st[k] === 'hint') { s.err.delete(k); s.st[k] = 'ok'; } else s.err.add(k); paint(); },

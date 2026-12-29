@@ -196,3 +196,8 @@ html[lang=tr] body,html[lang=tr] .sname{font-family:system-ui,-apple-system,"Seg
 /* للتأكد: لم يُسمع بعضها، ولا تُحسب خطأ */
 .w.chk{color:var(--pageink);background:none;text-decoration:underline dotted var(--gold) .14em;text-underline-offset:.5em}
 .w.h.chk{color:transparent;background:radial-gradient(circle,var(--gold) 45%,transparent 50%) 0 66%/.32em .16em repeat-x;text-decoration:none}
+
+/* التسميع صفحة صفحة */
+.sheetpage[data-pg]{min-height:62vh}.sheetpage[data-pg][hidden]{display:none}.sheetpage+.sheetpage{margin-top:26px}
+.chips .pgn{background:var(--main);color:var(--on)}.fresh .pgn{animation:pgn 1s ease 3}@keyframes pgn{50%{background:var(--gold);color:#2a1b00}}
+@media(prefers-reduced-motion:reduce){.fresh .pgn{animation:none}}

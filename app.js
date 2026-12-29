@@ -351,13 +351,16 @@ function startSession(f, t, flow) {
 }
 function drawSession() {
   const s = SS;
-  let h = '', g = -1;
+  let h = '', g = -1, p = 0; s.pg = 0;
+  // كل صفحة من المصحف في بطاقة وحدها، والتالية لا تُفتح حتى تنتهي التي قبلها
+  const top = x => `<div class="card sheetpage" data-pg="${x.page}" hidden><div class="row nw sp chips"><span>سورة ${S[x.s - 1].name}</span><span class="pgn">صفحة ${N(x.page)}</span><span>الجزء ${N(x.juz)}</span></div><div class="q">`;
   s.W.forEach((w, k) => {
+    if (A[w.g].page !== p) { h += (p ? '</div></div>' : '') + top(A[w.g]); p = A[w.g].page; }
     if (w.g !== g) { g = w.g; if (A[g].a === 1) h += `</div><div class="sname">سورة ${S[A[g].s - 1].name}</div>${A[g].s !== 1 && A[g].s !== 9 ? `<div class="q basm">${BASM}</div>` : ''}<div class="q">`; }
     h += `<span class="w" id="w${k}" data-do="word" data-k="${k}">${w.x}</span> `;
     if (k === s.W.length - 1 || s.W[k + 1].g !== g) h += `<span class="end">\u06DD${NA(A[g].a)}</span> `;
   });
-  view.innerHTML = `<div class="row nw sp"><h1 style="font-size:1.15rem">${label(s.f, s.t)}</h1><button class="g" data-do="quit">إنهاء</button></div><div class="bar" style="margin-top:12px"><i id="sbar"></i></div><div class="card sheetpage"><div class="row nw sp chips"><span>سورة ${S[A[s.f].s - 1].name}</span><span>الجزء ${N(A[s.f].juz)}</span></div><div class="q">${h}</div></div>
+  view.innerHTML = `<div class="row nw sp"><h1 style="font-size:1.15rem">${label(s.f, s.t)}</h1><button class="g" data-do="quit">إنهاء</button></div><div class="bar" style="margin-top:12px"><i id="sbar"></i></div>${h}</div></div>
   <div class="row"><button class="g" style="margin:14px auto 0" data-do="record" id="rec">تسجيل صوتي</button></div>
   <div style="height:130px"></div><div class="dock"><div>${s.back ? `<div class="jumped" id="jumped"><span>انتقلت إلى ${label(s.f, s.f)}</span><button data-do="goback">${I('prev')}<b>رجوع إلى ${label(s.back.f, s.back.f)}</b></button></div>` : ''}<div class="heard" id="heard" role="status"></div><div class="row nw" style="align-items:flex-end">
   <button class="grow big" data-do="hintw">${I('bulb')}كلمة مساعدة</button>
@@ -378,7 +381,13 @@ function paint(live, soft, soon) {
   // تابع القراءة في الموضع الجديد: اختاره، فيختفي زر الرجوع
   if (s.back && s.pos < s.W.length && (s.pos >= 12 || s.pos >= 8 && s.W[s.pos].g !== s.f)) { s.back = null; $('jumped')?.remove(); }
   $('sbar').style.width = 100 * pos / s.W.length + '%';
-  const c = $('w' + Math.min(pos, s.W.length - 1)), r = c.getBoundingClientRect();
+  const at = Math.min(pos, s.W.length - 1), pg = A[s.W[at].g].page;
+  if (pg > s.pg) { // صفحة جديدة: تظهر من أولها
+    const was = s.pg; s.pg = pg; view.querySelectorAll('[data-pg]').forEach(e => { e.hidden = +e.dataset.pg > pg; });
+    if (was) { const e = view.querySelector(`[data-pg="${pg}"]`); e.classList.add('fresh'); s.turn = performance.now() + 1300; setTimeout(() => { if (SS === s && e.isConnected) scrollBy({ top: e.getBoundingClientRect().top - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }, 500); }
+  }
+  if (performance.now() < s.turn) return;
+  const c = $('w' + at), r = c.getBoundingClientRect();
   if (r.top > innerHeight - 260 || r.top < 60) scrollBy({ top: r.top - innerHeight * .35 });
 }
 // كشف كلمات بطلب من القارئ (تلميح أو إظهار الآية)

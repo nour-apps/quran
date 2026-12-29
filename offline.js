@@ -98,6 +98,6 @@
     return { stop, lag: () => wait_ };
   }
   // نسخة التجربة فقط: آخر ما سمعه النموذجان، حروفاً بلا صوت، على الجهاز وحده لمعرفة سبب خطأ لم يُنبَّه عليه
-  const trace = INAPP ? (() => { let s = localStorage.getItem('tasmee-trace') || '', t = 0; return x => { s = (s + x).slice(-6000); clearTimeout(t); t = setTimeout(() => localStorage.setItem('tasmee-trace', s), 1000); }; })() : null;
+  const trace = INAPP ? (() => { let s = localStorage.getItem('tasmee-trace') || '', t = 0; return x => { s = (s + x).slice(-6000); t ||= setTimeout(() => { t = 0; localStorage.setItem('tasmee-trace', s); }, 1000); }; })() : null;
   window.Off = { trace, can, has, download, remove, listen, ask, drop, jask, again: () => jask({ again: true }), judge: () => !joff, mb: Math.round(total / 1e6) };
 })();

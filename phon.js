@@ -23,7 +23,7 @@
       if (c === 'ى' && !vow && !sh && !sk && !tan) { if (v === 'a') out.push(snd('ا', { l: true, o: last })); else if (v === 'i') out.push(snd('ي', { l: true, o: last })); v = ''; return; }
       if (!vow && !sh && !sk && !tan && (c === 'و' && v === 'u' || c === 'ي' && v === 'i')) { out.push(snd(c, { l: true, o: last })); v = ''; return; }
       const b = HMZ.includes(c) ? 'ء' : c === 'ى' ? 'ي' : c, bare = !vow && !sh && !sk && !tan;
-      out.push(b === 'ة' ? snd('ت', { a: 'ه', o: false }) : snd(b, { o: bare, a: b === 'ن' && bare ? 'م' : b === 'ص' && /[\u06DC\u06E3]/.test(m) ? 'س' : '' }));
+      out.push(b === 'ة' ? snd('ت', { a: 'ه', o: false }) : snd(b, { o: bare, a: b === 'ن' && bare ? 'م' : b === 'ص' && /[\u06DC\u06E3]/.test(m) ? 'س' : '' })); if (sh) out[out.length - 1].d = true;
       if (tan) out.push(snd('ن', { a: /[\u064B\u08F0]/.test(m) ? 'ام' : 'م', o: true }));
       v = tan ? 't' : vow;
     });
@@ -134,6 +134,8 @@
       const kin = j => j != null && was(j) && KIN[F.r[j].c + was(j)]; // جار أُبدل هو أيضاً بما يقاربه: «أزتق» في أصدق
       let L = p == null || p < Math.min(...Object.keys(f.op).map(Number)) ? f.op[j] <= 1 || h.slice(0, f.op[j]).every(soft) : hit(p), R = stop || q == null || q > top ? stop || quiet && last && !tail.length : hit(q);
       if (!same && L && !R && kin(q)) R = true; else if (!same && R && !L && kin(p)) L = true;
+      // حرف مشدد سُمع بدله حرف آخر مشدد كذلك: السماع مرتين يكفي ولو لم يتضح ما بعده
+      if (!same && L && !R && !'اوي'.includes(g) && (h[f.op[j] + 1] === g || h[f.op[j] - 1] === g) && x.d) R = true;
       if (!same && z && eq(x, z[0]) && z[1] > .5 || same && other < (z[0] === 'ز' ? .15 : DOUBT)) { if (L && R) out.light.push(k); return; } // متردد بينهما: للتأكد
       if (!same && last && SAME.includes(x.c) && SAME.includes(g)) { if (L) out.light.push(k); return; }
       if (L && R && (x.c !== 'ع' && 'اوي'.includes(g) || x.c + g === 'لن' || x.c + g === 'نل')) out.light.push(k); // يخلط بينها النموذج

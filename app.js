@@ -306,7 +306,7 @@ VIEWS.recite = () => {
   <h2 style="margin-top:10px" id="stl">عند الخطأ</h2><div class="modes" role="group" aria-labelledby="stl">${[[1, 'الوقوف عند الخطأ'], [0, 'تعليم الخطأ']].map(([v, t]) => `<button data-do="setstop" data-v="${v}" aria-pressed="${!!v === D.set.stop}"><b>${t}</b></button>`).join('')}</div><p class="modep" id="modep" aria-live="polite">${modeText()}</p>
   <button class="p" style="width:100%;margin-top:12px" data-do="startrc">${I('mic')}بدء التسميع</button>
   <label class="chk"><input type="checkbox" data-ch="aid" ${D.set.aid === 'first' ? 'checked' : ''}>إظهار أول كلمة من كل آية للمساعدة</label>
-  <label class="chk"><input type="checkbox" data-ch="flow" ${D.set.flow ? 'checked' : ''}>الانتقال وحده إلى السورة التالية حتى آخر القرآن</label></div>
+  <label class="chk"><input type="checkbox" data-ch="flow" ${D.set.flow ? 'checked' : ''}>الانتقال وحده إلى السورة التالية</label></div>
   ${clip ? `<div class="card"><h2>تسجيلك</h2><audio controls src="${clip}" style="width:100%;margin-top:10px"></audio></div>` : ''}
   ${!isSecureContext ? `<p class="soft">${NOSAFE}</p>` : Off.can() ? '' : `<p style="color:var(--bad)">هذا المتصفح لا يدعم التسميع بالصوت. جرّب ${BR}.</p>`}</div>`;
 };
@@ -495,7 +495,7 @@ function suspects(r) {
   const s = SS; if (!s.sus) return false;
   for (const [k, t] of [...s.sus].sort((a, b) => a[0] - b[0])) {
     if (r?.clean.includes(k)) s.sus.delete(k);
-    else if (r && r.to > k || performance.now() - t > 2500) { s.sus.delete(k); if (s.err.has(k)) continue; if (D.set.stop) { hold(k); return true; } flag(k); paint(); }
+    else if (r && r.to > k || performance.now() - t > 2500) { s.sus.delete(k); if (s.err.has(k)) continue; if (r?.light.includes(k) && !r.bads.includes(k) || s.chk.has(k)) { s.chk.add(k); paint(); continue; } /* كلا النموذجين متردد: للتأكد لا خطأ */ if (D.set.stop) { hold(k); return true; } flag(k); paint(); }
   }
   return false;
 }
@@ -560,10 +560,10 @@ function onPhones(p, pause, no) {
   }
   paint(null, null, r.live);
 }
-// نهاية المقطع: تُحفظ نتيجته، ثم تُفتح السورة التالية وحدها والميكروفون يعمل، حتى آخر القرآن
+// نهاية المقطع: تُحفظ نتيجته، ثم تُفتح السورة التالية وحدها والميكروفون يعمل
 function advance() {
-  const s = SS, f = s.t + 1;
-  if (!s.flow || f >= A.length) return finish();
+  const s = SS, f = s.t + 1 < A.length ? s.t + 1 : 0; // بعد الناس يعود إلى الفاتحة، فلا ينقطع التسميع
+  if (!s.flow) return finish();
   book(); save();
   passage(f, S[A[f].s - 1].first + S[A[f].s - 1].len - 1);
   if (sheet.open) sheet.close();

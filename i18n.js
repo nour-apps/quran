@@ -470,5 +470,7 @@ if (LANG !== 'ar') {
   walk(document.body);
   new MutationObserver(l => { for (const m of l) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') text(m.target); else { const v = m.target.getAttribute(m.attributeName), o = v && tr(v); if (o !== v) m.target.setAttribute(m.attributeName, o); } })
     .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTR });
-  document.title = LANG === 'en' ? "Tasmee' al-Quran" : "Kur'an Ezberi";
+  document.title = LANG === 'en' ? "Tasmee Al-Quran" : "Tasmi el-Kur'an";
+  document.querySelector('[name=apple-mobile-web-app-title]')?.setAttribute('content', document.title); // الاسم عند الإضافة إلى الشاشة الرئيسية
+  document.querySelector('[rel=manifest]')?.setAttribute('href', `manifest-${LANG}.webmanifest`);
 }

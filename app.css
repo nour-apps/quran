@@ -1,9 +1,10 @@
+@font-face{font-family:"KFGQPC Hafs";src:url(fonts/hafs.woff);font-display:block}
 @font-face{font-family:"Amiri Quran";src:url(fonts/amiri-quran.woff2);font-display:block}
 @font-face{font-family:Readex;src:url(fonts/readex.woff2);font-weight:300 700;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:Readex;src:url(fonts/readex-latin.woff2);font-weight:300 700;unicode-range:U+0000-00FF,U+2000-206F}
 @font-face{font-family:"Scheherazade New";src:url(fonts/scheherazade.woff2);font-weight:600;font-display:block}
 :root{--bg:#edf1fa;--card:#fff;--ink:#0e1a3a;--soft:#4c5a80;--line:#d3dcef;--main:#1b3fa0;--on:#fff;--tint:#e0e8fa;--bad:#b8183a;--badbg:#ffe0e5;--hint:#7d5200;--hintbg:#ffeab8;--ok:#10693f;--hide:#c2cee9;
---deep:#0f2566;--deep2:#2450bd;--gold:#e9bd55;--goldink:#875c06;--goldline:#d8b25a;--page:#fffaf0;--pageink:#0b1020;--shade:0 1px 2px #0e1a3a14,0 10px 28px -12px #0e1a3a38;--q:34px;--qf:"Amiri Quran";color-scheme:light}
+--deep:#0f2566;--deep2:#2450bd;--gold:#e9bd55;--goldink:#875c06;--goldline:#d8b25a;--page:#fffaf0;--pageink:#0b1020;--shade:0 1px 2px #0e1a3a14,0 10px 28px -12px #0e1a3a38;--q:34px;--qf:"KFGQPC Hafs";color-scheme:light}
 :root[data-paper=white]{--page:#fff}:root[data-paper=green]{--page:#eef8ee}
 :root[data-theme=dark]{--bg:#0a1128;--card:#141e40;--ink:#edf1ff;--soft:#aab7dc;--line:#2a386a;--main:#a9c1ff;--on:#0a1639;--tint:#22305f;--bad:#ff9aac;--badbg:#54203a;--hint:#ffd577;--hintbg:#4b3b17;--ok:#83dcae;--hide:#33447b;--deep:#16296a;--deep2:#2b4cae;--goldink:#efc970;--goldline:#8f7638;--page:#0f1732;--pageink:#f8f4e8;--shade:none;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -27,7 +28,7 @@ label.chk{display:flex;gap:12px;align-items:center;min-height:48px;color:var(--i
 .grid{display:grid;gap:12px;grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
 .item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.item:first-of-type{border-top:0}
-.q{font-family:var(--qf),"Amiri Quran",serif;color:var(--pageink);-webkit-text-stroke:var(--qs,.35px) currentColor;font-size:var(--q);line-height:2.35;text-align:justify;text-align-last:center;overflow-wrap:break-word}
+.q{font-family:var(--qf),"Amiri Quran",serif;color:var(--pageink);-webkit-text-stroke:var(--qs,.35px) currentColor;font-size:var(--q);line-height:2.1;text-align:justify;text-align-last:center;overflow-wrap:break-word}
 .q.sm{font-size:calc(var(--q)*.78);line-height:2.2;text-align:right;text-align-last:right}
 .w{border-radius:8px}.end{color:var(--main);white-space:nowrap}
 .ay{cursor:pointer;border-radius:8px}.ay:hover{background:var(--tint)}.ay.now{background:var(--tint)}
@@ -132,7 +133,7 @@ details{margin-top:18px;border-top:1px solid var(--line)}summary{min-height:54px
 .dsec span{flex:1;min-width:0}.dsec b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1b00}
 .dt{margin:18px 0 4px;text-align:center;color:var(--main);line-height:1.7}
 .dh{font-family:"Scheherazade New",serif;font-weight:600;font-size:calc(var(--q)*.88);line-height:2;margin:0 0 8px;overflow-wrap:break-word}.dh.c{text-align:center}
-.dq{font-family:"Amiri Quran",serif;font-weight:400;color:var(--goldink);line-height:2.2}
+.dq{font-family:"KFGQPC Hafs","Amiri Quran",serif;font-weight:400;color:var(--goldink);line-height:2.2}
 .st{color:var(--bad);font-family:serif;font-size:.55em;font-weight:400;vertical-align:.25em}
 .vs .dh{text-align:center;margin:0}.vs .dh:nth-child(2n){padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}.vs .dh:last-child{border:0}
 .cnt{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:84px;margin-top:8px;background:var(--main);color:var(--on);border-radius:20px;touch-action:manipulation}.cnt b{font-size:2rem;line-height:1}

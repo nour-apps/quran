@@ -3,10 +3,11 @@
 const $ = id => document.getElementById(id), view = $('view'), sheet = $('sheet'), audio = $('audio');
 const NA = n => Number(n).toLocaleString('ar-EG', { useGrouping: false }), N = LANG === 'ar' ? NA : String; // أرقام الآيات داخل المصحف عربية دائماً
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt() + ';');
+// w نص مصحف المدينة من مجمع الملك فهد كما هو، للعرض. وu النص نفسه بترميز تنزيل، لفحص النطق والبحث فقط
 const nb = w => w.includes(' ') ? `<span class="nb">${w}</span>` : w; // علامة الوقف لا تنفصل عن كلمتها، والنص نفسه بلا تعديل
 const A = [], S = QURAN.map((s, si) => {
   const o = { i: si + 1, name: LANG === 'ar' ? s.n : SNAMES[LANG][si], ar: s.n, first: A.length, len: s.a.length };
-  s.a.forEach((a, ai) => A.push({ s: si + 1, a: ai + 1, w: a[0].split('|').map(nb), c: a[1].split(' ').map(x => x.replace(/_/g, ' ')), page: a[2], juz: a[3], sajda: a[4] }));
+  s.a.forEach((a, ai) => A.push({ s: si + 1, a: ai + 1, w: HAFS[si][ai].split('|').map(nb), u: a[0].split('|'), c: a[1].split(' ').map(x => x.replace(/_/g, ' ')), page: a[2], juz: a[3], sajda: a[4] }));
   return o;
 });
 const gid = (s, a) => S[s - 1].first + a - 1;
@@ -49,7 +50,7 @@ function applySet() {
   r.style.fontSize = D.set.ui + 'px';
   r.style.setProperty('--q', D.set.size + 'px');
   const sch = true;
-  r.style.setProperty('--qf', sch ? '"Scheherazade New"' : '"Amiri Quran"'); r.style.setProperty('--qs', sch ? '0px' : '.35px');
+  r.style.setProperty('--qf', '"KFGQPC Hafs"'); r.style.setProperty('--qs', sch ? '0px' : '.35px');
   r.dataset.paper = D.set.paper;
   r.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light') : t;
 }
@@ -329,7 +330,7 @@ addEventListener('pagehide', () => localStorage.removeItem(GUARD));
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const BR = IOS ? 'سفاري' : 'كروم';
 const NOSAFE = 'الميكروفون لا يعمل على هذا الرابط التجريبي، ويحتاج رابطاً آمناً (https). يمكن التسميع الآن بزر «إظهار الآية»';
-const phons = (g, i) => Phon.word(A[g].w[i], A[g].a <= 2 && Core.muqName(A[g].c[i].replace(/ /g, '')) ? A[g].c[i].replace(/ /g, '') : null);
+const phons = (g, i) => Phon.word(A[g].u[i], A[g].a <= 2 && Core.muqName(A[g].c[i].replace(/ /g, '')) ? A[g].c[i].replace(/ /g, '') : null);
 const sessWords = (f, t) => {
   const W = [];
   for (let g = f; g <= t; g++) A[g].w.forEach((x, i) => W.push({ g, i, x, p: phons(g, i) }));
@@ -671,7 +672,7 @@ function makeQ() {
     }
     if (type === 'gap') {
       const g = pick(p); if (A[g].w.length < 4 || QZ.used?.has(g) && tr < 300) continue;
-      const i = 1 + rnd(A[g].w.length - 1), n = Core.norm(A[g].c[i]); if (n.length < 3) continue; (QZ.used ||= new Set()).add(g);
+      const i = 1 + rnd(A[g].w.length - 1), n = Core.norm(A[g].c[i]); if (n.length < 3 || !A[g].w[i]) continue; (QZ.used ||= new Set()).add(g);
       // بلا خيارات: وضع كلمة من موضع آخر مكانها قد يعطي معنى لا يليق بالقرآن
       return { type, t: 'ما الكلمة الناقصة؟', g, q: A[g].w.map((w, k) => k === i ? '<span class="w h"></span>' : w).join(' '), full: A[g].w.map((w, k) => k === i ? `<mark class="fill">${w}</mark>` : w).join(' ') };
     }
@@ -761,7 +762,8 @@ const SH = {
   },
   sources() {
     const x = (t, p, u, l) => `<div class="item" style="display:block"><h2>${t}</h2><p>${p}</p>${u ? `<a href="${u}" target="_blank" rel="noopener">${l}</a>` : ''}</div>`;
-    open(head('مصادر التطبيق') + x('نص القرآن الكريم', 'مشروع تنزيل، النص العثماني، الإصدار 1.1، منقول حرفياً بلا تعديل. حقوق النص لمشروع تنزيل، ورخصته المشاع الإبداعي (نسبة المصنَّف 3.0)، ولا يُسمح بتغييره.', 'https://tanzil.net', 'tanzil.net')
+    open(head('مصادر التطبيق') + x('نص القرآن الكريم وخطه', 'مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص عن عاصم بالرسم العثماني، الإصدار 3.0 من منصة مطوري برمجيات القرآن الكريم. النص والخط منقولان كما هما بلا تعديل.', 'https://qurancomplex.gov.sa/quran-developer-platform', 'qurancomplex.gov.sa')
+      + x('نص البحث وفحص النطق', 'مشروع تنزيل، النص العثماني، الإصدار 1.1، بلا تعديل. حقوق النص لمشروع تنزيل، ورخصته المشاع الإبداعي (نسبة المصنَّف 3.0)، ولا يُسمح بتغييره.', 'https://tanzil.net', 'tanzil.net')
       + x('الصفحات والأجزاء والسجدات وأسماء السور', 'بيانات مشروع تنزيل.', 'https://tanzil.net/docs/quran_metadata', 'بيانات تنزيل')
       + (MEALS[LANG] ? '' : x('التفسير', 'التفسير الميسّر، مجمع الملك فهد لطباعة المصحف الشريف، بنسخة مشروع تنزيل.', 'https://tanzil.net/trans/', 'صفحة التفسير في تنزيل'))
       + (LANG === 'en' ? x('English meaning', 'Translation by Muhammad Marmaduke Pickthall, from the Tanzil Project copy. It was compared with scans of the 1930 printing, and misprints in the digital copy were corrected. It has not yet been reviewed by a scholar.', 'https://tanzil.net/trans/', 'Tanzil translations page') + x('English tafsir', 'Tafsir al-Jalalayn, translated by Feras Hamza, Royal Aal al-Bayt Institute for Islamic Thought, Jordan. The text is not copied into the app. The verse page opens on their site.', 'https://www.altafsir.com', 'altafsir.com') : '')
@@ -778,7 +780,7 @@ const SH = {
       + x('التلاوات', 'تسجيلات القرّاء من موقع EveryAyah.', 'https://everyayah.com', 'everyayah.com')
       + x('التسميع بالصوت', 'نموذج أصوات القرآن zipformer v3.1 من Quran-Lab، برخصتهم NPL-1.2 التي تجعله مجانياً دائماً بلا دفع ولا إعلانات، وتشغّله مكتبة ONNX Runtime.', 'https://huggingface.co/Quran-Lab/zipformer_p-arabic-v3', 'huggingface.co')
       + (Off.judge() ? x('فحص الحروف', 'نموذج «المعلّم القرآني» (Quran Muaalem) من obadx، برخصة QML 1.1 التي تمنع الإعلانات، وتشغّله مكتبة LiteRT برخصة Apache 2.0. عُدّل تشغيله ليعمل داخل التطبيق، والنموذج نفسه كما نشره أصحابه.', 'https://github.com/obadx/quran-muaalem', 'github.com') + aiNote() : '')
-      + x('أسطر المصحف', 'مواضع بداية الأسطر ونهايتها في مصحف المدينة (طبعة ١٤٠٥)، من مشروع DigitalKhatt، برخصة MIT. والنص المعروض نص تنزيل.', 'https://github.com/DigitalKhatt', 'github.com')
+      + x('أسطر المصحف', 'مواضع بداية الأسطر ونهايتها في مصحف المدينة (طبعة ١٤٠٥)، من مشروع DigitalKhatt، برخصة MIT.', 'https://github.com/DigitalKhatt', 'github.com')
       + x('توقيت الكلمات', 'توقيت كلمات التلاوة من مشروع quran-align، برخصة CC BY 4.0، بعد ضغط الملفات وحذف آيات قليلة لم يكتمل توقيتها.', 'https://github.com/cpfair/quran-align', 'github.com')
       + x('ما ليس منقولاً عن مصدر شرعي', 'مواعيد المراجعة (بعد يوم ثم ٣ و٧ و١٤ و٣٠ و٦٠ و٩٠ يوماً)، وأسئلة الاختبار، وتلوين الكلمات المختلفة، ونسبة الإتقان: كلها تنظيم آلي من التطبيق، تُركَّب على النص المنقول ولا تغيّره. وترتيب المعلّم أو المعلّمة أولى منها.'));
   },
@@ -901,7 +903,7 @@ function bookQ(kind, k) {
 // أرقام مجموعات لا يُسأل عنها: وضع الخيار الآخر في الفراغ يعطي معنى لا يليق بالآية أو لا يستقيم. تبقى معروضة للمقارنة
 const TWSKIP = new Set([6,15,21,26,27,30,38,42,43,61,65,73,94,95,102,105,112,113,116,118,124,126,131,136,147,148,152,157,160,164,166,177,181,193,200,204,210,214,219,230,240,246,247,249,260,269,272,275,281,287,293,313,317,332,333,335,336,341,342,355,363,365,366,368,381,383,384,387,388,392,393,401,404,405,410,415,436,449,460,461,467,468,470,474,475,476,479,481,489,509,531,533,534,535,537,538,540,547,548,556,561,563,585,586,592,615,649,651,657,678,681,686,691,694,697,698,704,716,728,729,732,733,734,736,744,745,746,756,786,793,794,799,815,818,835,840,846,850,857,862,867,874,877,884,885,901,911,913,928,940,943,944,950,959,979,980,983,986,994,1033,1036,1040,1047,1048,1054,1056,1067,1072,1079,1083,1084,1087,1098,1106,1114,1120,1133,1135,1136,1146,1169,1172,1175,1180,1184,1185,1188,1189,1200,1207,1208,1213,1256,1261,1267,1272,1275,1278,1281,1282,1283,1288,1305,1323,1338]);
 // التدريب على اللفظين المتقاربين فقط، مثل «دارهم» و«ديارهم» أو «لعب ولهو» و«لهو ولعب»
-const bareW = h => h.replace(/<[^>]+>/g, '').normalize('NFC').replace(/\u0670/g, '').replace(/\u0671/g, 'ا').replace(/[\u064b-\u0655\u06d6-\u06ed\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
+const bareW = h => h.replace(/<[^>]+>/g, '').normalize('NFC').replace(/\u0670/g, '').replace(/\u0671/g, 'ا').replace(/[\u064b-\u065f\u08f0-\u08f2\u06d6-\u06ed\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/\s+/g, ' ').trim();
 const dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; } return p[b.length]; };
 const NOTNEAR = ['يتلون يقصون', 'وانا وانصح', 'للكفرين للمسرفين', 'الذين امم'];
 const near = (h, k) => {

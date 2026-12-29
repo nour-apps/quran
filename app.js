@@ -158,8 +158,8 @@ function render() {
   track();
 }
 /* زر الرجوع في الجوال: كل صفحة تُفتح تُسجَّل في سجل المتصفح، فيعود الزر خطوة داخل التطبيق */
-let NOW = null, POP = false, BACK = false, lastY = 0;
-const route = () => [tab, tab === 'dhikr' ? DK : tab === 'hadith' ? HD : tab === 'mutun' ? MU : tab === 'quiz' ? +!!QZ : 0, +!!SS];
+let NOW = null, POP = false, BACK = false, HOLD = false, lastY = 0;
+const route = () => [tab, tab === 'dhikr' ? DK : tab === 'hadith' ? HD : tab === 'mutun' ? MU : tab === 'signs' ? SG : tab === 'quiz' ? +!!QZ : 0, +!!SS];
 const put = (s, push) => { NOW = s; history[push ? 'pushState' : 'replaceState'](s, ''); };
 function track() {
   if (BACK) return;
@@ -175,10 +175,11 @@ document.addEventListener('click', () => { lastY = scrollY; }, true);
 addEventListener('popstate', e => {
   if (!e.state?.k) return;
   if (BACK) { BACK = false; NOW = e.state; return track(); }
+  if (HOLD) { HOLD = false; NOW = e.state; return; }
+  if (SS) { if (onBack()) { HOLD = true; return history.forward(); } stopSession(); } // البقاء بالتقدم لا بسجل جديد، حتى لا يتخطى المتصفح الصفحة في المرة التالية
   if (sheet.open) { sheet.close(); return put(NOW, true); }
-  if (SS) { if (SS.pos || SS.res.length) { put(NOW, true); return DO.quit(); } stopSession(); }
   const [t, v] = e.state.k; NOW = e.state; tab = t; QZ = null;
-  if (t === 'dhikr') DK = v; else if (t === 'hadith') HD = v; else if (t === 'mutun') MU = v;
+  if (t === 'dhikr') DK = v; else if (t === 'hadith') HD = v; else if (t === 'mutun') MU = v; else if (t === 'signs') SG = v;
   POP = true; try { render(); } finally { POP = false; }
   scrollTo(0, e.state.y || 0);
 });
@@ -199,7 +200,7 @@ VIEWS.today = () => {
   const dn = l.new + l.rev, all = dn + dueList().length + Math.max(0, D.set.goal - l.new), pr = all ? Math.round(100 * dn / all) : 100, nx = due[0] || w;
   view.innerHTML = `<div class="hero mini"><div class="row nw"><div class="ring" style="--p:${pr}" role="img" aria-label="إنجاز اليوم ${N(pr)} بالمئة">${N(pr)}٪</div><div class="grow"><h1>إنجاز اليوم</h1><p>${nx ? (due.length ? 'مراجعة: ' : 'حفظ: ') + label(...nx) : 'اكتمل الحفظ'}</p></div>${gear}</div>
   ${nx ? `<button class="go" data-do="start" data-f="${nx[0]}" data-t="${nx[1]}">${I('mic')}بدء التسميع</button>` : ''}</div>
-  ${markBtn()}<div class="tiles">${tile('golistenw', 'loop', 'استماع وتكرار', w ? `data-f="${w[0]}" data-t="${w[1]}"` : 'data-f="0" data-t="6"')}${tile('tab', 'book', 'قراءة المصحف', 'data-v="mushaf"')}${tile('tab', 'twin', 'الآيات المتشابهة', 'data-v="twins"')}${tile('tab', 'quiz', 'اختبر حفظك', 'data-v="quiz"')}${tile('dhikr', 'beads', 'الأذكار', 'data-v="-2"')}${tile('hadith', 'heart', 'الأحاديث', 'data-v="-1"')}${tile('mutun', 'mic', 'متون التجويد', 'data-v=""')}</div>
+  ${markBtn()}<div class="tiles">${tile('golistenw', 'loop', 'استماع وتكرار', w ? `data-f="${w[0]}" data-t="${w[1]}"` : 'data-f="0" data-t="6"')}${tile('tab', 'book', 'قراءة المصحف', 'data-v="mushaf"')}${tile('tab', 'twin', 'الآيات المتشابهة', 'data-v="twins"')}${tile('tab', 'quiz', 'اختبر حفظك', 'data-v="quiz"')}${tile('dhikr', 'beads', 'الأذكار', 'data-v="-2"')}${tile('hadith', 'heart', 'الأحاديث', 'data-v="-1"')}${tile('mutun', 'mic', 'متون التجويد', 'data-v=""')}${LANG === 'ar' ? tile('signs', 'bulb', 'علامات المصحف', 'data-v=""') : ''}</div>
   ${D.set.ready ? '' : `<div class="card"><h2>تجهيز خطة الحفظ</h2><p class="soft">اختيار سورة البداية ومقدار الحفظ اليومي، ثم تحديد السور المحفوظة سابقاً لتدخل في المراجعة.</p><button class="p" data-do="settings">إعداد الخطة</button></div>`}
   <div class="card"><h2>المراجعة</h2>${due.length ? `<p class="soft">${ayat(dueList().length)} حان وقت تسميعها</p>` + due.slice(0, 4).map(r => `<div class="item"><span>${label(...r)}</span><button class="p" data-do="start" data-f="${r[0]}" data-t="${r[1]}">تسميع</button></div>`).join('') + (due.length > 4 ? `<p class="soft small">تبقّى بعدها ${plural(due.length - 4, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعاً')}</p>` : '') : `<p class="soft">${Object.keys(D.mem).length ? 'لا مراجعة مستحقّة اليوم.' : 'تظهر هنا الآيات المحفوظة حين يأتي موعد مراجعتها.'}</p>`}</div>
   <div class="card"><h2>الحفظ الجديد</h2>${w ? `<p class="soft">${l.new >= D.set.goal ? 'اكتمل ورد اليوم، بارك الله في هذا الحفظ. الورد التالي:' : 'ورد اليوم:'}</p><p>${label(...w)}</p><p class="q sm">${A[w[0]].w.slice(0, 8).join(' ')}${A[w[0]].w.length > 8 ? ' …' : ''}</p><div class="row"><button class="p" data-do="listen" data-f="${w[0]}" data-t="${w[1]}">استماع وتكرار</button><button data-do="start" data-f="${w[0]}" data-t="${w[1]}">تسميع</button><button class="g" data-do="open" data-g="${w[0]}">قراءة</button></div>` : '<p>اكتمل حفظ القرآن كاملاً، هنيئاً.</p>'}</div>
@@ -287,7 +288,7 @@ VIEWS.mushaf = () => {
   <div class="tools">${tool('ppage', PL ? 'stop' : 'play', PL ? 'إيقاف' : 'استماع', PL ? 'التلاوة تعمل' : 'لهذه الصفحة', PL)}${tool('reciter', 'user', 'القارئ', RECITERS[D.set.reciter])}${tool('repeat', 'loop', 'تكرار', 'كل آية ' + times(D.set.each))}${tool('hide', 'eye', HIDE ? 'إظهار النص' : 'إخفاء النص', HIDE ? 'اضغط الآية لكشفها' : 'لاختبار الحفظ', HIDE)}</div>
   <div class="card ${HIDE ? 'hid' : ''}" id="page">${h}</div></div>
   <div class="row nw sp" style="margin-top:14px"><button data-do="page" data-v="${p - 1}" ${p < 2 ? 'disabled' : ''}>السابقة</button><label style="width:110px"><input aria-label="رقم الصفحة" inputmode="numeric" data-ch="jpage" value="${N(p)}" style="text-align:center;margin:0"></label><button data-do="page" data-v="${p + 1}" ${p > 603 ? 'disabled' : ''}>التالية</button></div>
-  <div class="row" style="margin-top:12px"><button data-do="start" data-f="${gs[0]}" data-t="${gs[gs.length - 1]}">تسميع الصفحة</button><button class="g" data-do="lines">${D.set.lines ? 'خط كبير' : 'أسطر المصحف'}</button></div>
+  <div class="row" style="margin-top:12px"><button data-do="start" data-f="${gs[0]}" data-t="${gs[gs.length - 1]}">تسميع الصفحة</button><button class="g" data-do="lines">${D.set.lines ? 'خط كبير' : 'أسطر المصحف'}</button>${LANG === 'ar' ? `<button class="g" data-do="signs" data-v="">${I('bulb')} معاني العلامات</button>` : ''}</div>
   <p class="soft small">لحفظ مكان الوقوف: الضغط على آخر آية قُرئت، ثم «وصلت إلى هنا». والضغط على أي آية يفتح أيضاً التفسير والاستماع والمتشابهات. الكلمات الحمراء أخطأ التسميع فيها سابقاً، ويزول لونها حين تُقرأ صحيحة.</p></div>`;
   drawSearch(); fitLines();
 };
@@ -362,7 +363,7 @@ function drawSession() {
   });
   view.innerHTML = `<div class="row nw sp"><h1 style="font-size:1.15rem">${label(s.f, s.t)}</h1><button class="g" data-do="quit">إنهاء</button></div><button class="g modeb" data-do="flipstop" id="modeb">${modeName()}</button><div class="bar" style="margin-top:8px"><i id="sbar"></i></div><div class="row nw snav"><button class="g" data-do="spage" data-v="-1">${I('prev')}السابق</button><button class="g" data-do="peek" id="peekb"></button><button class="g" data-do="spage" data-v="1">التالي${I('next')}</button></div>${h}</div></div>
   <div class="row"><button class="g" style="margin:14px auto 0" data-do="record" id="rec">تسجيل صوتي</button></div>
-  <div style="height:130px"></div><div class="dock"><div>${s.back ? `<div class="jumped" id="jumped"><span>انتقلت إلى ${label(s.f, s.f)}</span><button data-do="goback">${I('prev')}<b>رجوع إلى ${label(s.back.f, s.back.f)}</b></button></div>` : ''}<div class="heard" id="heard" role="status"></div><div class="row nw" style="align-items:flex-end">
+  <div style="height:130px"></div><div class="dock"><div>${s.back ? `<div class="jumped" id="jumped"><span>انتقلت إلى ${label(s.f, s.f)}</span><button data-do="goback">${I('prev')}<b>رجوع إلى ${label(s.back.g, s.back.g)}</b></button></div>` : ''}<div class="heard" id="heard" role="status"></div><div class="row nw" style="align-items:flex-end">
   <button class="grow big" data-do="hintw">${I('bulb')}كلمة مساعدة</button>
   <div class="micbox"><button class="mic" id="mic" data-do="mic" aria-label="بدء الاستماع">${I('mic')}</button><span id="mict">اضغط واقرأ</span></div>
   <button class="grow big" data-do="showa">${I('eye')}إظهار الآية</button></div></div></div>`;
@@ -374,12 +375,9 @@ function peekUI() { const b = $('peekb'); if (!b) return; b.innerHTML = I('eye')
 function sessPage(d) {
   const s = SS, at = Math.min(s.pos, s.W.length - 1), p = A[s.W[at].g].page, q = p + d > 604 ? 1 : p + d < 1 ? 604 : p + d;
   book(); save(); s.keep ||= new Map(); s.keep.delete(p);
-  if (s.pos < s.W.length && s.st.some((x, k) => x && A[s.W[k].g].page === p)) {
-    const old = new Set(s.old); s.W.forEach((w, k) => { if (k === s.W.length - 1 || s.W[k + 1].g !== w.g) k < s.pos && old.add(w.g); });
-    s.keep.set(p, { f: s.f, t: s.t, st: s.st, err: s.err, chk: s.chk, pos: s.pos, old, eyes: s.eyes });
-  }
+  const now = leaveAt(snap()); if (s.pos < s.W.length && s.st.some((x, k) => x && A[s.W[k].g].page === p)) s.keep.set(p, now);
   const b = s.keep.get(q), g = PAGES[q][0], l = PAGES[q][PAGES[q].length - 1], e = S[A[l].s - 1];
-  if (b) { passage(b.f, b.t); s.st = b.st; s.err = b.err; s.chk = b.chk; s.pos = s.jk = b.pos; s.old = b.old; s.eyes = b.eyes; }
+  if (b) restore(b);
   else passage(g, g >= s.f && g <= s.t ? s.t : e.first + e.len - 1);
   s.flow = true; s.turn = 0; s.jno = (s.no || 0) + 2; s.deaf = performance.now() + 700;
   if (sheet.open) sheet.close();
@@ -463,18 +461,32 @@ function commit(r, unsure) {
 const nearest = l => { const s = SS, c = s.W[s.pos].g, same = l.filter(g => A[g].s === A[c].s), f = same.find(g => g > c), st = l.filter(g => A[g].a <= 2); return f ?? (same.length === 1 ? same[0] : st.length === 1 ? st[0] : null); };
 function jump(g, r) {
   const s = SS; mark(s, r); s.pos = r.pos;
-  const f = s.W[s.pos].g, k0 = s.W.findIndex(w => w.g === f);
-  const back = s.back || { f, t: s.t, pos: s.pos - k0, st: s.st.slice(k0), err: [...s.err].filter(k => k >= k0).map(k => k - k0), chk: [...s.chk].filter(k => k >= k0).map(k => k - k0) };
+  const b = snap(), back = s.back || b;
   book(); save();
-  passage(g, S[A[g].s - 1].first + S[A[g].s - 1].len - 1); s.back = back;
+  leaveAt(b); passage(g, S[A[g].s - 1].first + S[A[g].s - 1].len - 1); s.back = back;
   if (sheet.open) sheet.close();
   render(); scrollTo(0, 0); micUI(); heard('أسمعك، تابع القراءة');
 }
 function passage(f, t) { Object.assign(SS, { old: null, eyes: null, seen: 0, re: 0, sus: null, fin: null, jh: [], jr: [], jk: 0, f, t, W: sessWords(f, t), err: new Set(), chk: new Set(), pos: 0, tries: 0, cand: null, back: null, held: null, h: [], hp: 0 }); SS.st = Array(SS.W.length).fill(''); }
-function goBack() {
-  const s = SS, b = s.back; if (!b) return; book(); save();
-  passage(b.f, b.t); s.st = b.st; s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = s.jk = b.pos; s.deaf = performance.now() + 700; // بقية ما قُرئ قبل الضغط
+// حال الموضع كما هو: ما ظهر من الصفحة وما عليه من علامات، ومعه الآيات التي حُسبت فلا تُحسب مرتين
+function snap() { const s = SS, old = new Set(s.old); s.W.forEach((w, k) => { if (k < s.pos && (k === s.W.length - 1 || s.W[k + 1].g !== w.g)) old.add(w.g); }); return { g: s.W[Math.min(s.pos, s.W.length - 1)].g, f: s.f, t: s.t, st: s.st, err: s.err, chk: s.chk, pos: s.pos, old, eyes: s.eyes }; }
+function restore(b) { const s = SS; passage(b.f, b.t); s.st = b.st.slice(); s.err = new Set(b.err); s.chk = new Set(b.chk); s.pos = s.jk = b.pos; s.old = new Set(b.old); s.eyes = b.eyes && new Set(b.eyes); }
+// الأماكن التي تركها القارئ بالترتيب، ويعود إليها زر الرجوع واحداً واحداً
+const leaveAt = b => { const l = SS.trail ||= []; l.push(b); if (l.length > 40) l.shift(); return b; };
+function goBack(b) {
+  const s = SS, l = s?.trail || []; b = b?.st ? b : s?.back; if (!b) return; book(); save();
+  const i = l.indexOf(b); if (i >= 0) l.length = i;
+  s.keep?.delete(A[b.g].page); restore(b); s.turn = 0; s.jno = (s.no || 0) + 2; s.deaf = performance.now() + 700; // بقية ما قُرئ قبل الضغط
+  if (sheet.open) sheet.close();
   render(); micUI(); heard(s.on ? 'أسمعك، تابع القراءة' : 'التسميع متوقف مؤقتاً');
+}
+// زر الرجوع في الجوال أثناء التسميع. يعيد نعم إن بقي القارئ في التسميع
+function onBack() {
+  if (!SS) return false;
+  if (sheet.open) { sheet.close(); return true; }
+  if (SS.trail?.length) { goBack(SS.trail[SS.trail.length - 1]); return true; }
+  if (SS.pos || SS.res.length) { DO.quit(); return true; }
+  return false;
 }
 /* النموذج يعيد أصواتاً متصلة، فتُتابَع التلاوة صوتاً صوتاً. الكلمة تظهر خفيفة عند نطقها وتثبت حين تكتمل صحيحة */
 let PB = null;
@@ -794,6 +806,7 @@ const SH = {
       + x('متشابهات الكسائي', '«مشتبهات القرآن» للإمام علي بن حمزة الكسائي (ت ١٨٩هـ)، تحقيق د. محمد محمد داود، دار المنار، ١٩٩٨، بنص المكتبة الشاملة في مجموعة OpenITI. أُخذت منه مواضع مختارة فقط، وطوبقت ألفاظها بنص تنزيل. لم يراجعها حافظ بعد.', 'https://usul.ai/en/t/mushtabihat-quran/2', 'صفحة الكتاب')
       + x('أذكار اليوم والليلة', 'اختيرت مع أعدادها من كتاب «الأذكار» للإمام النووي، بنص المكتبة الشاملة في مجموعة OpenITI. ألفاظها منقولة من صحيح البخاري وصحيح مسلم وسنن أبي داود والترمذي وابن ماجه، ورقم الحديث مكتوب تحت كل ذكر. وما كُتب عليه «اختلف المحدّثون في درجته» ضعّفه بعضهم وقبله بعضهم. أدعية القرآن معروضة من نص تنزيل.', 'https://github.com/fawazahmed0/hadith-api', 'مجموعة نصوص الحديث')
       + x('راحة الروح', 'كتاب «راحة الروح»، اعتنى بجمعها وترتيبها محمود محمد الدرة، دار الهدي النبوي للتزكية والتعليم، إسطنبول، الطبعة الثالثة، ربيع الأول ١٤٤٦هـ. نُقل من صور نسخة ورقية، والحقوق لصاحب الكتاب وداره. الآيات فيه معروضة من نص تنزيل، والأعداد كما طُبعت.')
+      + (LANG === 'ar' ? x('دليل علامات المصحف', 'الشرح من ملحق مصحف المدينة النبوية (اصطلاحات الضبط وعلامات الوقف)، مجمع الملك فهد لطباعة المصحف الشريف، منقول باختصار من صورة النسخة المطبوعة. والأمثلة من نص المصحف في التطبيق.', 'https://archive.org/details/Hafs-HD', 'صورة المصحف') : '')
       + x('متون التجويد', 'تحفة الأطفال للشيخ سليمان الجمزوري بتحقيق الشيخ محمد تميم الزعبي، والمقدمة الجزرية للإمام ابن الجزري (ت ٨٣٣هـ) بتحقيق الدكتور غانم قدوري الحمد، من «الكتاب الناطق» (٢٠١٧) في أرشيف الإنترنت، ومعه تسجيل المتنين بصوت الدكتور أيمن رشدي سويد. قوبلت كلمات المتنين بنسخة ويكي مصدر. وبين طبعات المتنين فروق يسيرة في بعض الكلمات، فقد يختلف المسموع قليلاً عن المكتوب.', 'https://archive.org/details/Audiobook_Attuhfah_and_Al_Djazariyyah_without_Explanation', 'صفحة الكتاب')
       + x('التلاوات', 'تسجيلات القرّاء من موقع EveryAyah.', 'https://everyayah.com', 'everyayah.com')
       + x('التسميع بالصوت', 'نموذج أصوات القرآن zipformer v3.1 من Quran-Lab، برخصتهم NPL-1.2 التي تجعله مجانياً دائماً بلا دفع ولا إعلانات، وتشغّله مكتبة ONNX Runtime.', 'https://huggingface.co/Quran-Lab/zipformer_p-arabic-v3', 'huggingface.co')
@@ -989,6 +1002,25 @@ VIEWS.hadith = () => {
 };
 
 // متون التجويد: '' القائمة، 'tuhfa' أبواب المتن، 'tuhfa:2' باب منه
+/* دليل علامات المصحف: الشرح بلفظ ملحق مصحف المدينة، والأمثلة من نص المصحف نفسه */
+let SG = '';
+VIEWS.signs = () => {
+  const s = SIGNS.find(x => x.id === SG);
+  if (!s) { view.innerHTML = `<div class="row nw sp"><h1>دليل علامات المصحف</h1>${gear}</div><p class="soft">معنى العلامات التي تظهر فوق الكلمات وبينها</p><div class="menu">${SIGNS.map(x => `<button class="dsec dbook" data-do="signs" data-v="${x.id}"><b>${N(x.l.length)}</b><span>${x.t}<small>${x.d}</small></span>${I('next')}</button>`).join('')}</div>${signSrc}`; return; }
+  const ex = ([su, ay, f, t, hi]) => { const g = gid(su, ay), w = A[g].w; return `<div class="sgx"><div class="q sm">${w.slice(f, t).map((x, i) => hi.includes(i + f) ? `<mark>${x}</mark>` : x).join(' ')}${t === w.length ? ` <span class="end">\u06DD${NA(ay)}</span>` : ''}</div><button class="g" data-do="open" data-g="${g}">${label(g, g)} ${I('next')}</button></div>`; };
+  view.innerHTML = `<button class="g" data-do="signs" data-v="">${I('prev')} دليل علامات المصحف</button><h1 class="dt">${s.t}</h1>` + s.l.map(x => `<div class="card sg"><div class="row nw sgh">${x.c ? `<span class="sgc" aria-hidden="true">${x.c === '\u06DD' ? '\u06DD' + NA(1) : '\u06DE\u06E9\u0671'.includes(x.c) ? x.c : '\u00A0' + x.c}</span>` : ''}<h2>${x.t}</h2></div><p>${x.x}</p>${x.e.map(ex).join('')}${x.p ? `<details><summary>كل المواضع في القرآن (${N(x.p.length)})</summary><div class="sgp">${x.p.map(([a, b]) => `<button class="g" data-do="open" data-g="${gid(a, b)}">${label(gid(a, b), gid(a, b))}</button>`).join('')}</div></details>` : ''}</div>`).join('') + signSrc;
+  document.fonts.load('40px "KFGQPC Hafs"', '\u0671').then(fitSigns, () => { });
+};
+// العلامة وحدها في وسط مربعها، بحسب حدود رسمها في الخط
+function fitSigns() {
+  const c = document.createElement('canvas').getContext('2d'); c.font = '40px "KFGQPC Hafs"';
+  view.querySelectorAll('.sgc').forEach(e => {
+    const t = e.textContent, m = c.measureText(t), x0 = -m.actualBoundingBoxLeft, x1 = m.actualBoundingBoxRight, y0 = -m.actualBoundingBoxAscent, y1 = m.actualBoundingBoxDescent, z = Math.max(17, (x1 - x0) * 1.5, (y1 - y0) * 1.5);
+    if (!t || !(x1 > x0) || !(y1 > y0)) return;
+    e.innerHTML = `<svg viewBox="${(x0 + x1 - z) / 2} ${(y0 + y1 - z) / 2} ${z} ${z}" width="66" height="66"><text direction="ltr" font-size="40" fill="currentColor" style="white-space:pre">${t}</text></svg>`;
+  });
+}
+const signSrc = '<p class="small soft">الشرح منقول باختصار من «اصطلاحات الضبط» و«علامات الوقف» في آخر مصحف المدينة النبوية، مجمع الملك فهد لطباعة المصحف الشريف. وأحكام الأداء تُؤخذ بالتلقي عن معلّم متقن.</p>';
 let MU = '';
 const MUTUN_AUDIO = false; // تجعله نسخة النشر false حتى يصل إذن التسجيل
 VIEWS.mutun = () => {
@@ -1026,9 +1058,9 @@ const DO = {
   },
   offdel: async () => { await Off.remove(); OFFH = false; WARM = false; sheet.close(); render(); toast('حُذفت ملفات التسميع بالصوت'); },
   lang: () => SH.lang(), setlang: d => { if (d.v === LANG) return sheet.close(); stopPlay(); D.set.lang = d.v; save(); location.reload(); }, tab: d => d.v === 'recite' && tab === 'recite' && !SS ? startSession(gid(RC.s, RC.f), gid(RC.s, RC.t), D.set.flow) : go(d.v), settings: () => SH.settings(), close: () => sheet.close(),
-  ayah: d => { const e = HIDE && !sheet.open && document.querySelector(`#page .ay[data-g="${d.g}"]`); if (e && !e.classList.contains('open')) e.classList.add('open'); else SH.ayah(+d.g); }, tafsir: d => SH.tafsir(+d.g), similar: d => SH.similar(+d.g), asbab: d => SH.asbab(+d.g), meal: d => SH.meal(+d.g), tafext: d => open_(MEALS[LANG].url(A[+d.g].s, A[+d.g].a)), hadith: d => { HD = +d.v; go('hadith'); }, mutun: d => { MU = d.v; const [id, c] = MU.split(':'); if (c != null) { D.mutun = { ...D.mutun, [id]: +c }; save(); } go('mutun'); }, mloop: (d, e) => { const a = $('mta'), b = document.querySelector('[data-do=mloop]'); a.loop = !a.loop; b.setAttribute('aria-pressed', a.loop); b.classList.toggle('p', a.loop); }, surah: d => SH.surah(+d.s), listen: d => SH.listen(+d.f, +d.t),
+  ayah: d => { const e = HIDE && !sheet.open && document.querySelector(`#page .ay[data-g="${d.g}"]`); if (e && !e.classList.contains('open')) e.classList.add('open'); else SH.ayah(+d.g); }, tafsir: d => SH.tafsir(+d.g), similar: d => SH.similar(+d.g), asbab: d => SH.asbab(+d.g), meal: d => SH.meal(+d.g), tafext: d => open_(MEALS[LANG].url(A[+d.g].s, A[+d.g].a)), hadith: d => { HD = +d.v; go('hadith'); }, mutun: d => { MU = d.v; const [id, c] = MU.split(':'); if (c != null) { D.mutun = { ...D.mutun, [id]: +c }; save(); } go('mutun'); }, signs: d => { SG = d.v; go('signs'); }, mloop: (d, e) => { const a = $('mta'), b = document.querySelector('[data-do=mloop]'); a.loop = !a.loop; b.setAttribute('aria-pressed', a.loop); b.classList.toggle('p', a.loop); }, surah: d => SH.surah(+d.s), listen: d => SH.listen(+d.f, +d.t),
   open: d => { sheet.close(); stopSession(); SQ = ''; FOUND = +d.g; D.page = A[+d.g].page; save(); go('mushaf'); document.querySelector(`.ay[data-g="${d.g}"]`)?.scrollIntoView({ block: 'center' }); },
-  page: d => turn(+d.v), goback: goBack, mmore: () => { MN += 20; render(); }, start: d => startSession(+d.f, +d.t, !d.one && D.set.flow), startrc: () => startSession(gid(RC.s, RC.f), gid(RC.s, RC.t), D.set.flow),
+  page: d => turn(+d.v), goback: () => goBack(), mmore: () => { MN += 20; render(); }, start: d => startSession(+d.f, +d.t, !d.one && D.set.flow), startrc: () => startSession(gid(RC.s, RC.f), gid(RC.s, RC.t), D.set.flow),
   play1: d => { sheet.close(); play(+d.g, +d.g, D.set.each, 1, D.set.gap); },
   golisten: () => { sheet.close(); SS = null; const f = gid(LS.s, LS.f); play(f, gid(LS.s, LS.t), D.set.each, D.set.range, D.set.gap); D.page = A[f].page; go('mushaf'); document.querySelector('.now')?.scrollIntoView({ block: 'center' }); },
   resume: () => { sheet.close(); stopSession(); SQ = ''; FOUND = null; D.page = A[Math.min(D.mark + 1, A.length - 1)].page; save(); go('mushaf'); },
